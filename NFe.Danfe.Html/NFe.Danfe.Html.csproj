@@ -11,7 +11,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="NetBarcode" Version="1.7.0" />
-		<PackageReference Include="Zeus.Net.NFe.NFCe" Version="2025.12.22.2042" />
+		<ProjectReference Include="..\NFe.Classes\NFe.Classes.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

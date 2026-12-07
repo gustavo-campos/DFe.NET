@@ -54,7 +54,8 @@ jobs:
         dotnet build -p:Version=${{ steps.date.outputs.date }} ".\NFe.Utils\NFe.Utils.csproj" -c "Release"
         dotnet build -p:Version=${{ steps.date.outputs.date }} ".\NFe.Wsdl\NFe.Wsdl.csproj" -c "Release"
         dotnet build -p:Version=${{ steps.date.outputs.date }} ".\NFe.Wsdl.Standard\NFe.Wsdl.Standard.csproj" -c "Release"
-        
+        dotnet build -p:Version=${{ steps.date.outputs.date }} ".\NFe.Danfe.Html\NFe.Danfe.Html.csproj" -c "Release"
+
     - name: Build/Restore MDFe
       run: | 
         dotnet build -p:Version=${{ steps.date.outputs.date }} ".\MDFe.Classes\MDFe.Classes.csproj" -c "Release"
@@ -79,6 +80,7 @@ jobs:
     - name: Pack
       run: | 
         dotnet pack -o ${{ github.workspace }} -v minimal -c Release -p:NuspecProperties=version=${{ steps.date.outputs.date }} -p:PackageVersion=${{ steps.date.outputs.date }} NuGet\Cosmospro.Net.NFe.NFCe\Cosmospro.Net.NFe.NFCe.csproj
+        dotnet pack -o ${{ github.workspace }} -v minimal -c Release -p:NuspecProperties=version=${{ steps.date.outputs.date }} -p:PackageVersion=${{ steps.date.outputs.date }} NuGet\Cosmospro.Net.NFe.NFCe.Danfe.Html\Cosmospro.Net.NFe.NFCe.Danfe.Html.csproj
         dotnet pack -o ${{ github.workspace }} -v minimal -c Release -p:NuspecProperties=version=${{ steps.date.outputs.date }} -p:PackageVersion=${{ steps.date.outputs.date }} NuGet\Cosmospro.Net.MDFe\Cosmospro.Net.MDFe.csproj
         dotnet pack -o ${{ github.workspace }} -v minimal -c Release -p:NuspecProperties=version=${{ steps.date.outputs.date }} -p:PackageVersion=${{ steps.date.outputs.date }} NuGet\Cosmospro.Net.CTe\Cosmospro.Net.CTe.csproj
         
