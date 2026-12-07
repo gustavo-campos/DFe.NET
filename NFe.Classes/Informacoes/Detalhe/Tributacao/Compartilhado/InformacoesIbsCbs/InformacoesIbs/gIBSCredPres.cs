@@ -31,6 +31,8 @@
 /* Rua Comendador Francisco josé da Cunha, 111 - Itabaiana - SE - 49500-000     */
 /********************************************************************************/
 
+using System.Xml.Serialization;
+
 namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIbsCbs.InformacoesIbs
 {
     public class gIBSCredPres
@@ -38,6 +40,7 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIb
         private decimal _pCredPres;
         private decimal _vCredPres;
         private decimal _vCredPresCondSus;
+        private bool? _vCredPresCondSusSpecified;
         
         /// <summary>
         ///     UB74 - Código de Classificação do Crédito Presumido
@@ -78,12 +81,29 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIb
         public bool ShouldSerializecCredPres() => cCredPres != 0;
 
         /// <summary>
-        ///     TCredPres tem choice entre vCredPres e vCredPresCondSus: vCredPresCondSus é emitido quando
-        ///     diferente de zero e, nesse caso, vCredPres é omitido.
+        ///     TCredPres tem choice entre vCredPres e vCredPresCondSus. Indica se o valor é em condição
+        ///     suspensiva, isto é, se o XML leva vCredPresCondSus (e omite vCredPres).
+        ///     <para>
+        ///     Sem atribuição explícita vale a regra anterior: vCredPresCondSus é emitido quando diferente de zero.
+        ///     Atribua true para emitir vCredPresCondSus mesmo zerado (crédito em condição suspensiva de valor 0),
+        ///     ou false para emitir vCredPres mesmo com vCredPresCondSus preenchido.
+        ///     </para>
+        ///     <para>
+        ///     Padrão "Specified" do XmlSerializer: na leitura do XML fica true quando vCredPresCondSus está
+        ///     presente, então ida e volta preservam a escolha também para o valor zero.
+        ///     </para>
         /// </summary>
-        public bool ShouldSerializevCredPres() => vCredPresCondSus == 0;
+        [XmlIgnore]
+        public bool vCredPresCondSusSpecified
+        {
+            get => _vCredPresCondSusSpecified ?? vCredPresCondSus != 0;
+            set => _vCredPresCondSusSpecified = value;
+        }
 
-        /// <inheritdoc cref="ShouldSerializevCredPres"/>
-        public bool ShouldSerializevCredPresCondSus() => vCredPresCondSus != 0;
+        /// <inheritdoc cref="vCredPresCondSusSpecified"/>
+        public bool ShouldSerializevCredPres() => !vCredPresCondSusSpecified;
+
+        /// <inheritdoc cref="vCredPresCondSusSpecified"/>
+        public bool ShouldSerializevCredPresCondSus() => vCredPresCondSusSpecified;
     }
 }
