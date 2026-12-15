@@ -80,6 +80,7 @@ dotnet build DFe.Wsdl/DFe.Wsdl.csproj
 dotnet test DFe.Testes/DFe.Testes.csproj
 dotnet test NFe.Classes.Testes/NFe.Classes.Testes.csproj
 dotnet test NFe.Utils.Testes/NFe.Utils.Testes.csproj
+dotnet test NFCom.Testes/NFCom.Testes.csproj
 ```
 
 ## Target Frameworks
