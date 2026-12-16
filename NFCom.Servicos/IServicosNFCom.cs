@@ -57,11 +57,13 @@ namespace NFCom.Servicos
         /// </summary>
         /// <param name="nfcom">NFCom com os dados informados pelo emitente.</param>
         /// <returns>O retorno da SEFAZ.</returns>
+        /// <exception cref="RetornoNaoProcessadoNFComException">A SEFAZ respondeu, mas o retorno não pôde ser processado; a exceção traz o XML enviado e a resposta bruta, que devem ser gravados (o documento pode já estar autorizado).</exception>
         RetornoAutorizacaoNFCom Autorizar(NFComDocumento nfcom);
 
         /// <summary>Versão assíncrona de <see cref="Autorizar"/>.</summary>
         /// <param name="nfcom">NFCom com os dados informados pelo emitente.</param>
         /// <returns>O retorno da SEFAZ.</returns>
+        /// <exception cref="RetornoNaoProcessadoNFComException">A SEFAZ respondeu, mas o retorno não pôde ser processado; a exceção traz o XML enviado e a resposta bruta, que devem ser gravados (o documento pode já estar autorizado).</exception>
         Task<RetornoAutorizacaoNFCom> AutorizarAsync(NFComDocumento nfcom);
 
         /// <summary>
@@ -69,6 +71,7 @@ namespace NFCom.Servicos
         /// </summary>
         /// <param name="xmlNFComAssinada">XML da NFCom assinada.</param>
         /// <returns>O retorno da SEFAZ.</returns>
+        /// <exception cref="RetornoNaoProcessadoNFComException">A SEFAZ respondeu, mas o retorno não pôde ser processado; a exceção traz o XML enviado e a resposta bruta, que devem ser gravados (o documento pode já estar autorizado).</exception>
         Task<RetornoAutorizacaoNFCom> EnviarXmlAssinadoAsync(string xmlNFComAssinada);
 
         /// <summary>Consulta a situação da NFCom (NFComConsulta).</summary>
@@ -85,6 +88,7 @@ namespace NFCom.Servicos
         /// </summary>
         /// <param name="evento">Evento com infEvento e detEvento preenchidos.</param>
         /// <returns>O retorno da SEFAZ.</returns>
+        /// <exception cref="RetornoNaoProcessadoNFComException">A SEFAZ respondeu, mas o retorno não pôde ser processado; a exceção traz o XML enviado e a resposta bruta, que devem ser gravados (o evento pode já estar registrado).</exception>
         Task<RetornoEventoNFCom> EnviarEventoAsync(EventoNFCom evento);
 
         /// <summary>
@@ -97,6 +101,7 @@ namespace NFCom.Servicos
         /// <param name="dhEvento">Data e hora do evento; padrão: agora, com o fuso local.</param>
         /// <param name="nSeqEvento">Sequencial do evento; o cancelamento usa 1.</param>
         /// <returns>O retorno da SEFAZ.</returns>
+        /// <exception cref="RetornoNaoProcessadoNFComException">A SEFAZ respondeu, mas o retorno não pôde ser processado; a exceção traz o XML enviado e a resposta bruta, que devem ser gravados (o evento pode já estar registrado).</exception>
         Task<RetornoEventoNFCom> CancelarAsync(string chave, string cnpjAutor, string nProt, string xJust, DateTimeOffset? dhEvento = null, int nSeqEvento = 1);
     }
 }

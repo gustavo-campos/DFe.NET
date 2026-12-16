@@ -42,6 +42,7 @@ using NFCom.Classes.Flags;
 using NFCom.Classes.Servicos.Evento;
 using NFCom.Servicos;
 using NFCom.Servicos.Configuracao;
+using NFCom.Servicos.Retornos;
 using NFCom.Servicos.Wsdl;
 using NFCom.Testes.Comum;
 using NFCom.Testes.Servicos.Dubles;
@@ -237,6 +238,58 @@ public class ServicosNFComTestes
         Assert.IsNull(retorno.Retorno.protNFCom);
     }
 
+    [TestMethod("Dado um retNFCom com cStat 100 que a biblioteca não consegue ler, quando autorizada de forma assíncrona, então lança RetornoNaoProcessadoNFComException com o XML enviado e a resposta bruta")]
+    public async Task DadoRetornoAutorizadoIlegivelQuandoAutorizadaAsyncEntaoLancaComRespostaBruta()
+    {
+        // Arrange
+        string? respostaSefaz = null;
+        var fabrica = new FabricaWsdlFalsa(enviado => respostaSefaz = RetornoAutorizadoIlegivel(ChaveEnviada(enviado)));
+        using var servicos = new ServicosNFCom(Configuracao(), fabrica);
+
+        // Act
+        var excecao = await Assert.ThrowsExceptionAsync<RetornoNaoProcessadoNFComException>(() => servicos.AutorizarAsync(NFComDadosTeste.Base()));
+
+        // Assert
+        Assert.AreEqual(respostaSefaz, excecao.RetornoXml);
+        Assert.AreEqual(OuterXml(fabrica.Ultima.Enviado), excecao.EnvioXml);
+        Assert.IsNotNull(excecao.InnerException);
+        StringAssert.Contains(excecao.Message, "RetornoXml");
+    }
+
+    [TestMethod("Dado um retNFCom com cStat 100 que a biblioteca não consegue ler, quando autorizada de forma síncrona, então lança RetornoNaoProcessadoNFComException com a resposta bruta")]
+    public void DadoRetornoAutorizadoIlegivelQuandoAutorizadaSincronaEntaoLancaComRespostaBruta()
+    {
+        // Arrange
+        string? respostaSefaz = null;
+        var fabrica = new FabricaWsdlFalsa(enviado => respostaSefaz = RetornoAutorizadoIlegivel(ChaveEnviada(enviado)));
+        using var servicos = new ServicosNFCom(Configuracao(), fabrica);
+
+        // Act
+        var excecao = Assert.ThrowsException<RetornoNaoProcessadoNFComException>(() => servicos.Autorizar(NFComDadosTeste.Base()));
+
+        // Assert
+        Assert.AreEqual(respostaSefaz, excecao.RetornoXml);
+        Assert.AreEqual(OuterXml(fabrica.Ultima.Enviado), excecao.EnvioXml);
+        Assert.IsNotNull(excecao.InnerException);
+    }
+
+    [TestMethod("Dado um XML assinado e um retNFCom ilegível, quando enviado, então lança RetornoNaoProcessadoNFComException com o XML informado e a resposta bruta")]
+    public async Task DadoXmlAssinadoERetornoIlegivelQuandoEnviadoEntaoLancaComRespostaBruta()
+    {
+        // Arrange
+        using var preparador = new ServicosNFCom(Configuracao(), new FabricaWsdlFalsa("<x/>"));
+        var xmlAssinado = preparador.Preparar(NFComDadosTeste.Base());
+        string? respostaSefaz = null;
+        using var servicos = new ServicosNFCom(Configuracao(), new FabricaWsdlFalsa(enviado => respostaSefaz = RetornoAutorizadoIlegivel(ChaveEnviada(enviado))));
+
+        // Act
+        var excecao = await Assert.ThrowsExceptionAsync<RetornoNaoProcessadoNFComException>(() => servicos.EnviarXmlAssinadoAsync(xmlAssinado));
+
+        // Assert
+        Assert.AreEqual(respostaSefaz, excecao.RetornoXml);
+        Assert.AreEqual(xmlAssinado, excecao.EnvioXml);
+    }
+
     [TestMethod("Dado um XML já assinado, quando enviado, então o XML enviado é exatamente o informado e a URL é da UF do documento")]
     public async Task DadoXmlAssinadoQuandoEnviadoEntaoEnviaExatamenteOInformado()
     {
@@ -406,6 +459,23 @@ public class ServicosNFComTestes
         Assert.AreEqual("43", Texto(fabrica.Ultima.Enviado, "cOrgao"));
     }
 
+    [TestMethod("Dado um retEventoNFCom 135 que a biblioteca não consegue ler, quando cancelada, então lança RetornoNaoProcessadoNFComException com o evento enviado e a resposta bruta")]
+    public async Task DadoRetornoDeEventoIlegivelQuandoCanceladaEntaoLancaComRespostaBruta()
+    {
+        // Arrange
+        var respostaSefaz = RetornosSefazTeste.RetEventoNFCom(EventoDadosTeste.Chave).Replace("<infEvento><tpAmb>2</tpAmb>", "<infEvento><tpAmb>9</tpAmb>");
+        var fabrica = new FabricaWsdlFalsa(respostaSefaz);
+        using var servicos = new ServicosNFCom(Configuracao(), fabrica);
+
+        // Act
+        var excecao = await Assert.ThrowsExceptionAsync<RetornoNaoProcessadoNFComException>(() => servicos.CancelarAsync(EventoDadosTeste.Chave, "12345678000190", RetornosSefazTeste.NumeroProtocolo, EventoDadosTeste.JustificativaValida, DataEvento));
+
+        // Assert
+        Assert.AreEqual(respostaSefaz, excecao.RetornoXml);
+        Assert.AreEqual(OuterXml(fabrica.Ultima.Enviado), excecao.EnvioXml);
+        Assert.IsNotNull(excecao.InnerException);
+    }
+
     [TestMethod("Dada uma chave inválida, quando cancelada, então lança ArgumentException")]
     public async Task DadaChaveInvalidaQuandoCanceladaEntaoLanca()
     {
@@ -522,5 +592,14 @@ public class ServicosNFComTestes
     {
         // Arrange / Act / Assert
         Assert.ThrowsException<ArgumentNullException>(() => new ServicosNFCom(null!));
+    }
+
+    /// <summary>
+    /// retNFCom autorizado (cStat 100) com um tpAmb fora do domínio no protocolo: simula uma resposta que a biblioteca
+    /// não consegue desserializar, embora a NFCom esteja autorizada na SEFAZ.
+    /// </summary>
+    private static string RetornoAutorizadoIlegivel(string chave)
+    {
+        return RetornosSefazTeste.RetNFCom(chave).Replace("<infProt><tpAmb>2</tpAmb>", "<infProt><tpAmb>9</tpAmb>");
     }
 }

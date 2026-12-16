@@ -211,6 +211,25 @@ public class NFComServicoWsdlBaseTestes
         Assert.AreEqual(RetornosSefazTeste.StatusServicoMg, retorno.OuterXml);
     }
 
+    [TestMethod("Dada uma resposta SOAP com a grafia do MOC (NFComResultMsg e namespace .../NFCom/wsdl/...), quando extraído o retorno, então devolve o elemento de retorno")]
+    [DataRow("NFComResultMsg", "http://www.portalfiscal.inf.br/NFCom/wsdl/NFComStatusServico")]
+    [DataRow("NFCOMRESULTMSG", "http://www.portalfiscal.inf.br/nfcom/wsdl/NFComStatusServico")]
+    [DataRow("nfcomResultMsg", "http://www.portalfiscal.inf.br/NFCom/wsdl/NFComStatusServico")]
+    public void DadaRespostaComGrafiaDoMocQuandoExtraidoEntaoDevolveRetorno(string elemento, string namespaceWsdl)
+    {
+        // Arrange
+        var resposta = "<?xml version=\"1.0\" encoding=\"utf-8\"?><env:Envelope xmlns:env=\"http://www.w3.org/2003/05/soap-envelope\"><env:Header/><env:Body>"
+                     + "<" + elemento + " xmlns=\"" + namespaceWsdl + "\">" + RetornosSefazTeste.StatusServicoMg + "</" + elemento + "></env:Body></env:Envelope>";
+
+        // Act
+        var retorno = NFComServicoWsdlBase.ExtrairRetorno(resposta);
+
+        // Assert
+        Assert.AreEqual("retConsStatServNFCom", retorno.LocalName);
+        Assert.AreEqual(NamespaceNFCom, retorno.NamespaceURI);
+        Assert.AreEqual(RetornosSefazTeste.StatusServicoMg, retorno.OuterXml);
+    }
+
     [TestMethod("Dada uma resposta SOAP sem nfcomResultMsg ou sem elemento de retorno, quando extraído, então lança InvalidOperationException com mensagem clara")]
     [DataRow("<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><soap:Body><soap:Fault><soap:Reason>erro</soap:Reason></soap:Fault></soap:Body></soap:Envelope>")]
     [DataRow("<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><soap:Body><nfcomResultMsg xmlns=\"http://www.portalfiscal.inf.br/nfcom/wsdl/NFComRecepcao\">H4sIAAAA</nfcomResultMsg></soap:Body></soap:Envelope>")]

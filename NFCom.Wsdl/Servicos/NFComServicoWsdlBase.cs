@@ -155,6 +155,12 @@ namespace NFCom.Wsdl.Servicos
         /// Extrai, da resposta SOAP, o primeiro elemento dentro de <c>nfcomResultMsg</c>
         /// (ex.: <c>retNFCom</c>, <c>retConsSitNFCom</c>).
         /// </summary>
+        /// <remarks>
+        /// O nome do elemento é comparado sem diferenciar maiúsculas e sem considerar o namespace: os WSDLs da SVRS
+        /// usam <c>nfcomResultMsg</c> (namespace <c>.../nfcom/wsdl/...</c>), mas o MOC NFCom, Visão Geral §3.4.1,
+        /// escreve <c>NFComResultMsg</c> (namespace <c>.../NFCom/wsdl/...</c>). Assim a resposta de um autorizador que
+        /// siga a grafia do MOC (MG, MS, MT) também é aceita.
+        /// </remarks>
         /// <param name="respostaSoap">Texto da resposta SOAP.</param>
         /// <returns>O elemento de retorno.</returns>
         /// <exception cref="InvalidOperationException">Quando a resposta não contém <c>nfcomResultMsg</c> com um elemento de retorno.</exception>
@@ -163,14 +169,17 @@ namespace NFCom.Wsdl.Servicos
             var documento = new XmlDocument();
             documento.LoadXml(respostaSoap);
 
-            var resultado = documento.SelectSingleNode("//*[local-name()='" + ElementoResultMsg + "']");
-            if (resultado != null)
+            foreach (XmlNode resultado in documento.GetElementsByTagName("*"))
             {
+                if (!string.Equals(resultado.LocalName, ElementoResultMsg, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
                 foreach (XmlNode filho in resultado.ChildNodes)
                 {
                     if (filho.NodeType == XmlNodeType.Element)
                         return filho;
                 }
+                break;
             }
 
             throw new InvalidOperationException("A resposta do webservice da NFCom não contém o elemento " + ElementoResultMsg + " com um retorno. Resposta: " + respostaSoap);

@@ -174,12 +174,14 @@ namespace NFCom.Servicos
             var cliente = CriarCliente(ServicoNFCom.RecepcaoEvento, _configuracao.ObterUrls(uf, evento.infEvento.tpAmb).NFComRecepcaoEvento);
             var retorno = await cliente.ExecutarAsync(CarregarXml(xml)).ConfigureAwait(false);
 
-            var retornoXml = retorno.OuterXml;
-            var ret = FuncoesXml.XmlStringParaClasse<RetEventoNFCom>(retornoXml);
-            var resultado = new RetornoEventoNFCom(xml, retornoXml, ret, null);
-            return resultado.Registrado
-                ? new RetornoEventoNFCom(xml, retornoXml, ret, ComposicaoXmlNFCom.MontarProcEvento(xml, retornoXml, evento.versao))
-                : resultado;
+            return ProcessarRetorno(xml, retorno.OuterXml, retornoXml =>
+            {
+                var ret = FuncoesXml.XmlStringParaClasse<RetEventoNFCom>(retornoXml);
+                var resultado = new RetornoEventoNFCom(xml, retornoXml, ret, null);
+                return resultado.Registrado
+                    ? new RetornoEventoNFCom(xml, retornoXml, ret, ComposicaoXmlNFCom.MontarProcEvento(xml, retornoXml, evento.versao))
+                    : resultado;
+            });
         }
 
         /// <inheritdoc />
@@ -227,14 +229,35 @@ namespace NFCom.Servicos
 
         private RetornoAutorizacaoNFCom MontarRetornoAutorizacao(string xmlEnvio, string retornoXml)
         {
-            var ret = FuncoesXml.XmlStringParaClasse<RetNFCom>(retornoXml);
-            var parcial = new RetornoAutorizacaoNFCom(xmlEnvio, retornoXml, ret, null);
-            if (!parcial.Autorizada)
-                return parcial;
+            return ProcessarRetorno(xmlEnvio, retornoXml, xml =>
+            {
+                var ret = FuncoesXml.XmlStringParaClasse<RetNFCom>(xml);
+                var parcial = new RetornoAutorizacaoNFCom(xmlEnvio, xml, ret, null);
+                if (!parcial.Autorizada)
+                    return parcial;
 
-            var protXml = ComposicaoXmlNFCom.ExtrairElemento(retornoXml, "protNFCom");
-            var versao = ret.protNFCom.versao ?? _configuracao.VersaoLeiaute;
-            return new RetornoAutorizacaoNFCom(xmlEnvio, retornoXml, ret, ComposicaoXmlNFCom.MontarNfcomProc(xmlEnvio, protXml, versao));
+                var protXml = ComposicaoXmlNFCom.ExtrairElemento(xml, "protNFCom");
+                var versao = ret.protNFCom.versao ?? _configuracao.VersaoLeiaute;
+                return new RetornoAutorizacaoNFCom(xmlEnvio, xml, ret, ComposicaoXmlNFCom.MontarNfcomProc(xmlEnvio, protXml, versao));
+            });
+        }
+
+        /// <summary>
+        /// Processa a resposta da SEFAZ sem perdê-la: qualquer erro ao desserializar o retorno, extrair o protocolo
+        /// ou montar o XML de distribuição vira <see cref="RetornoNaoProcessadoNFComException"/>, que carrega o XML
+        /// enviado e o devolvido. O documento pode já estar autorizado ou registrado na SEFAZ, e o chamador precisa
+        /// da resposta bruta para gravá-la.
+        /// </summary>
+        private static T ProcessarRetorno<T>(string xmlEnvio, string retornoXml, Func<string, T> processar)
+        {
+            try
+            {
+                return processar(retornoXml);
+            }
+            catch (Exception ex)
+            {
+                throw new RetornoNaoProcessadoNFComException(xmlEnvio, retornoXml, ex);
+            }
         }
 
         private INFComServicoWsdl CriarCliente(ServicoNFCom servico, string url)
