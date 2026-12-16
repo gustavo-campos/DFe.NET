@@ -1,0 +1,107 @@
+﻿/********************************************************************************/
+/* Projeto: Biblioteca ZeusNFe                                                  */
+/* Biblioteca C# para emissão de Nota Fiscal Eletrônica - NFe e Nota Fiscal de  */
+/* Consumidor Eletrônica - NFC-e (http://www.nfe.fazenda.gov.br)                */
+/*                                                                              */
+/* Direitos Autorais Reservados (c) 2014 Adenilton Batista da Silva             */
+/*                                       Zeusdev Tecnologia LTDA ME             */
+/*                                                                              */
+/*  Você pode obter a última versão desse arquivo no GitHub                     */
+/* localizado em https://github.com/adeniltonbs/Zeus.Net.NFe.NFCe               */
+/*                                                                              */
+/*                                                                              */
+/*  Esta biblioteca é software livre; você pode redistribuí-la e/ou modificá-la */
+/* sob os termos da Licença Pública Geral Menor do GNU conforme publicada pela  */
+/* Free Software Foundation; tanto a versão 2.1 da Licença, ou (a seu critério) */
+/* qualquer versão posterior.                                                   */
+/*                                                                              */
+/*  Esta biblioteca é distribuída na expectativa de que seja útil, porém, SEM   */
+/* NENHUMA GARANTIA; nem mesmo a garantia implícita de COMERCIABILIDADE OU      */
+/* ADEQUAÇÃO A UMA FINALIDADE ESPECÍFICA. Consulte a Licença Pública Geral Menor*/
+/* do GNU para mais detalhes. (Arquivo LICENÇA.TXT ou LICENSE.TXT)              */
+/*                                                                              */
+/*  Você deve ter recebido uma cópia da Licença Pública Geral Menor do GNU junto*/
+/* com esta biblioteca; se não, escreva para a Free Software Foundation, Inc.,  */
+/* no endereço 59 Temple Street, Suite 330, Boston, MA 02111-1307 USA.          */
+/* Você também pode obter uma copia da licença em:                              */
+/* http://www.opensource.org/licenses/lgpl-license.php                          */
+/*                                                                              */
+/* Zeusdev Tecnologia LTDA ME - adenilton@zeusautomacao.com.br                  */
+/* http://www.zeusautomacao.com.br/                                             */
+/* Rua Comendador Francisco josé da Cunha, 111 - Itabaiana - SE - 49500-000     */
+/********************************************************************************/
+using System;
+using System.Globalization;
+using System.Xml.Serialization;
+
+namespace NFCom.Classes.Informacoes
+{
+    /// <summary>#225 - gFat - Grupo de informações de controle da Fatura (choice com gFatCentral).</summary>
+    [Serializable]
+    public class GFat
+    {
+        /// <summary>#226 - CompetFat - Ano e mês referência do faturamento (AAAAMM)</summary>
+        [XmlElement("CompetFat")]
+        public string CompetFat { get; set; }
+
+        /// <summary>#227 - dVencFat - Data de vencimento da fatura (AAAA-MM-DD)</summary>
+        [XmlIgnore]
+        public DateTime dVencFat { get; set; }
+
+        /// <summary>Proxy de serialização de <see cref="dVencFat"/>.</summary>
+        [XmlElement("dVencFat")]
+        public string ProxydVencFat
+        {
+            get { return dVencFat.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture); }
+            set { dVencFat = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture); }
+        }
+
+        /// <summary>#229 - dPerUsoIni - Período de uso inicial (AAAA-MM-DD; sequência XML opcional #228 com dPerUsoFim)</summary>
+        [XmlIgnore]
+        public DateTime? dPerUsoIni { get; set; }
+
+        /// <summary>Proxy de serialização de <see cref="dPerUsoIni"/>.</summary>
+        [XmlElement("dPerUsoIni")]
+        public string ProxydPerUsoIni
+        {
+            get { return dPerUsoIni.HasValue ? dPerUsoIni.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null; }
+            set { dPerUsoIni = string.IsNullOrWhiteSpace(value) ? (DateTime?)null : DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture); }
+        }
+
+        /// <summary>#230 - dPerUsoFim - Período de uso final (AAAA-MM-DD; obrigatório junto com dPerUsoIni)</summary>
+        [XmlIgnore]
+        public DateTime? dPerUsoFim { get; set; }
+
+        /// <summary>Proxy de serialização de <see cref="dPerUsoFim"/>.</summary>
+        [XmlElement("dPerUsoFim")]
+        public string ProxydPerUsoFim
+        {
+            get { return dPerUsoFim.HasValue ? dPerUsoFim.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null; }
+            set { dPerUsoFim = string.IsNullOrWhiteSpace(value) ? (DateTime?)null : DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture); }
+        }
+
+        /// <summary>#231 - codBarras - Linha digitável do código de barras (1-48 dígitos)</summary>
+        [XmlElement("codBarras")]
+        public string codBarras { get; set; }
+
+        /// <summary>#232 - codDebAuto - Código de autorização débito em conta (1-20 dígitos; opcional; pode ser informado junto com codBarras desde a NT 2023.001 v1.01)</summary>
+        [XmlElement("codDebAuto")]
+        public string codDebAuto { get; set; }
+
+        /// <summary>#233 - codBanco - Número do banco para débito em conta (3-5; sequência XML opcional com codAgencia)</summary>
+        [XmlElement("codBanco")]
+        public string codBanco { get; set; }
+
+        /// <summary>#234 - codAgencia - Número da agência bancária para débito em conta (1-10; obrigatório junto com codBanco)</summary>
+        [XmlElement("codAgencia")]
+        public string codAgencia { get; set; }
+
+        /// <summary>#235 - enderCorresp - Endereço de entrega da fatura, informar se diferente do endereço do destinatário (TEndeEmi; opcional) (ver <see cref="EnderecoEmitente"/>)</summary>
+        [XmlElement("enderCorresp")]
+        public EnderecoEmitente enderCorresp { get; set; }
+
+        /// <summary>#246 - gPIX - Grupo de informações do PIX (opcional) (ver <see cref="GPIX"/>)</summary>
+        [XmlElement("gPIX")]
+        public GPIX gPIX { get; set; }
+    }
+}

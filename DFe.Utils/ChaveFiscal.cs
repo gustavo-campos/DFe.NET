@@ -89,6 +89,58 @@ namespace DFe.Utils
         }
 
         /// <summary>
+        /// Obtém a chave dos DF-e cuja chave de acesso tem o campo "nSiteAutoriz" (ex.: NFCom, modelo 62).
+        /// </summary>
+        /// <remarks>
+        /// Composição (44 posições), conforme o MOC da NFCom, Visão Geral, §2.1.3:
+        /// cUF (2) + AAMM (4) + CNPJ (14) + mod (2) + serie (3) + nNF (9) + tpEmis (1) + nSiteAutoriz (1) + cNF (7) + cDV (1).
+        /// O CNPJ pode ser alfanumérico (NT Conjunta 2025.001).
+        /// </remarks>
+        /// <param name="ufEmitente">UF do emitente do DF-e</param>
+        /// <param name="dataEmissao">Data de emissão do DF-e (compõe o AAMM)</param>
+        /// <param name="cnpjEmitente">CNPJ do emitente do DF-e (14 posições)</param>
+        /// <param name="modelo">Modelo do DF-e</param>
+        /// <param name="serie">Série do DF-e (0 a 999)</param>
+        /// <param name="numero">Número do DF-e (1 a 999999999)</param>
+        /// <param name="tipoEmissao">Tipo de emissão (1 dígito), conforme o MOC do DF-e</param>
+        /// <param name="nSiteAutoriz">Número do site do autorizador que recebe o documento (0 a 9)</param>
+        /// <param name="codigoNumerico">Código numérico de 7 dígitos gerado pelo emitente (cNF)</param>
+        /// <returns>Retorna um objeto <see cref="DadosChaveFiscal"/> com os dados da chave de acesso</returns>
+        public static DadosChaveFiscal ObterChaveComSiteAutorizador(Estado ufEmitente, DateTimeOffset dataEmissao, string cnpjEmitente, ModeloDocumento modelo, int serie, long numero, int tipoEmissao, int nSiteAutoriz, int codigoNumerico)
+        {
+            if (string.IsNullOrEmpty(cnpjEmitente) || cnpjEmitente.Length != 14)
+                throw new ArgumentException("O CNPJ do emitente deve ter 14 posições.", "cnpjEmitente");
+            if (serie < 0 || serie > 999)
+                throw new ArgumentOutOfRangeException("serie", "A série deve estar entre 0 e 999.");
+            if (numero < 1 || numero > 999999999)
+                throw new ArgumentOutOfRangeException("numero", "O número deve estar entre 1 e 999999999.");
+            if (tipoEmissao < 0 || tipoEmissao > 9)
+                throw new ArgumentOutOfRangeException("tipoEmissao", "O tipo de emissão deve ter 1 dígito.");
+            if (nSiteAutoriz < 0 || nSiteAutoriz > 9)
+                throw new ArgumentOutOfRangeException("nSiteAutoriz", "O nSiteAutoriz deve ter 1 dígito (0 a 9).");
+            if (codigoNumerico < 0 || codigoNumerico > 9999999)
+                throw new ArgumentOutOfRangeException("codigoNumerico", "O código numérico deve ter até 7 dígitos.");
+
+            var chave = new StringBuilder();
+
+            chave.Append(((int)ufEmitente).ToString("D2"))
+                 .Append(dataEmissao.ToString("yyMM"))
+                 .Append(cnpjEmitente)
+                 .Append(((int)modelo).ToString("D2"))
+                 .Append(serie.ToString("D3"))
+                 .Append(numero.ToString("D9"))
+                 .Append(tipoEmissao.ToString())
+                 .Append(nSiteAutoriz.ToString())
+                 .Append(codigoNumerico.ToString("D7"));
+
+            var digitoVerificador = ObterDigitoVerificador(chave.ToString());
+
+            chave.Append(digitoVerificador);
+
+            return new DadosChaveFiscal(chave.ToString(), byte.Parse(digitoVerificador));
+        }
+
+        /// <summary>
         /// Calcula e devolve o dígito verificador da chave do DF-e
         /// </summary>
         /// <param name="chave"></param>
