@@ -1,0 +1,67 @@
+﻿/********************************************************************************/
+/* Projeto: Biblioteca ZeusNFe                                                  */
+/* Biblioteca C# para emissão de Nota Fiscal Eletrônica - NFe e Nota Fiscal de  */
+/* Consumidor Eletrônica - NFC-e (http://www.nfe.fazenda.gov.br)                */
+/*                                                                              */
+/* Direitos Autorais Reservados (c) 2014 Adenilton Batista da Silva             */
+/*                                       Zeusdev Tecnologia LTDA ME             */
+/*                                                                              */
+/*  Você pode obter a última versão desse arquivo no GitHub                     */
+/* localizado em https://github.com/adeniltonbs/Zeus.Net.NFe.NFCe               */
+/*                                                                              */
+/*                                                                              */
+/*  Esta biblioteca é software livre; você pode redistribuí-la e/ou modificá-la */
+/* sob os termos da Licença Pública Geral Menor do GNU conforme publicada pela  */
+/* Free Software Foundation; tanto a versão 2.1 da Licença, ou (a seu critério) */
+/* qualquer versão posterior.                                                   */
+/*                                                                              */
+/*  Esta biblioteca é distribuída na expectativa de que seja útil, porém, SEM   */
+/* NENHUMA GARANTIA; nem mesmo a garantia implícita de COMERCIABILIDADE OU      */
+/* ADEQUAÇÃO A UMA FINALIDADE ESPECÍFICA. Consulte a Licença Pública Geral Menor*/
+/* do GNU para mais detalhes. (Arquivo LICENÇA.TXT ou LICENSE.TXT)              */
+/*                                                                              */
+/*  Você deve ter recebido uma cópia da Licença Pública Geral Menor do GNU junto*/
+/* com esta biblioteca; se não, escreva para a Free Software Foundation, Inc.,  */
+/* no endereço 59 Temple Street, Suite 330, Boston, MA 02111-1307 USA.          */
+/* Você também pode obter uma copia da licença em:                              */
+/* http://www.opensource.org/licenses/lgpl-license.php                          */
+/*                                                                              */
+/* Zeusdev Tecnologia LTDA ME - adenilton@zeusautomacao.com.br                  */
+/* http://www.zeusautomacao.com.br/                                             */
+/* Rua Comendador Francisco josé da Cunha, 111 - Itabaiana - SE - 49500-000     */
+/********************************************************************************/
+using System;
+using System.Xml.Serialization;
+using NF3e.Classes.Formatacao;
+
+namespace NF3e.Classes.Tributacao
+{
+    /// <summary>#42 (NT 2026.002 v1.01 seção 4) - gALCZFMCBS - Tipo Operações em áreas incentivadas com CBS zero (TALCZFMCBS do DFeTiposBasicos).</summary>
+    [Serializable]
+    public class ALCZFMCBS
+    {
+        /// <summary>#43 (NT 2026.002 v1.01 seção 4) - pAliqEfetRegCBS - Alíquota efetiva de referência da CBS aplicável à operação fora de áreas ou regimes incentivados (TDec_0302_04RTC)</summary>
+        [XmlIgnore]
+        public decimal pAliqEfetRegCBS { get; set; }
+
+        /// <summary>Proxy de serialização de <see cref="pAliqEfetRegCBS"/>.</summary>
+        [XmlElement("pAliqEfetRegCBS")]
+        public string ProxypAliqEfetRegCBS
+        {
+            get { return FormatacaoDecimal.Formatar(pAliqEfetRegCBS, 2, 4, "pAliqEfetRegCBS"); }
+            set { pAliqEfetRegCBS = FormatacaoDecimal.Ler(value); }
+        }
+
+        /// <summary>#44 (NT 2026.002 v1.01 seção 4) - vTribRegCBS - Valor da CBS calculado para a operação fora de áreas ou regimes incentivados (TDec1302RTC)</summary>
+        [XmlIgnore]
+        public decimal vTribRegCBS { get; set; }
+
+        /// <summary>Proxy de serialização de <see cref="vTribRegCBS"/>.</summary>
+        [XmlElement("vTribRegCBS")]
+        public string ProxyvTribRegCBS
+        {
+            get { return FormatacaoDecimal.Formatar(vTribRegCBS, 2, 2, "vTribRegCBS"); }
+            set { vTribRegCBS = FormatacaoDecimal.Ler(value); }
+        }
+    }
+}

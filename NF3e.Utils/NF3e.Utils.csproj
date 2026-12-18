@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net462;netstandard2.0;net6.0</TargetFrameworks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>Utilitários da NF3e: chave de acesso, assinatura, QR Code, validação de schema e endereços dos webservices.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NF3e.Classes\NF3e.Classes.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Schemas\*.xsd" LogicalName="NF3e.Utils.Schemas.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
