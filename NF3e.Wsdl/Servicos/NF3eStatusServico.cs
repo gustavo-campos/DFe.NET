@@ -37,7 +37,7 @@ namespace NF3e.Wsdl.Servicos
     /// <summary>
     /// Webservice de consulta do status do serviço da NF3e (MOC Visão Geral §4.6). Recebe <c>consStatServNF3e</c> e devolve <c>retConsStatServNF3e</c>.
     /// </summary>
-    /// <remarks>WSDL: <c>http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eStatusServico</c>; soapAction: <c>http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eStatusServico/nf3eStatusServicoNF</c>.</remarks>
+    /// <remarks>WSDL da SVRS (padrão; MG, PR e MT diferem, ver <c>ContratoSoapNF3e</c> e <c>EnderecadorNF3e</c>): <c>http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eStatusServico</c>; soapAction: <c>http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eStatusServico/nf3eStatusServicoNF</c>.</remarks>
     public sealed class NF3eStatusServico : NF3eServicoWsdlBase
     {
         /// <summary>
@@ -48,11 +48,21 @@ namespace NF3e.Wsdl.Servicos
         {
         }
 
-        /// <inheritdoc />
-        public override string NomeServico { get { return "NF3eStatusServico"; } }
+        /// <summary>
+        /// Cria o cliente do webservice NF3eStatusServico com o namespace e a soapAction do autorizador.
+        /// </summary>
+        /// <param name="configuracao">Configuração do webservice (URL, certificado digital e timeout em milissegundos).</param>
+        /// <param name="nomeServico">Nome do serviço no namespace do WSDL do autorizador; <c>null</c> ou vazio usa o padrão da SVRS.</param>
+        /// <param name="nomeOperacao">Nome da operação na soapAction do autorizador; <c>null</c> ou vazio usa o padrão da SVRS.</param>
+        public NF3eStatusServico(WsdlConfiguracao configuracao, string nomeServico, string nomeOperacao) : base(configuracao, nomeServico, nomeOperacao)
+        {
+        }
 
         /// <inheritdoc />
-        public override string NomeOperacao { get { return "nf3eStatusServicoNF"; } }
+        protected override string NomeServicoPadrao { get { return "NF3eStatusServico"; } }
+
+        /// <inheritdoc />
+        protected override string NomeOperacaoPadrao { get { return "nf3eStatusServicoNF"; } }
 
         /// <inheritdoc />
         public override bool CompactarMensagem { get { return false; } }

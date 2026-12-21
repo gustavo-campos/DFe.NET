@@ -31,9 +31,9 @@ Fonte: Portal da NF3e, página "Serviços". MG, MS, MT e PR têm autorizador pr�
 | Autorizador | Recepção síncrona (produção) | Observação |
 |-------------|------------------------------|------------|
 | MG | `https://nf3e.fazenda.mg.gov.br/nf3e/services/NF3eRecepcaoSinc` | QR Code: `https://portalsped.fazenda.mg.gov.br/portalnf3e/sistema/qrcode.xhtml` (o portal publica só a URL de produção) |
-| MS | `https://nf3e.sefaz.ms.gov.br/ws/NF3eRecepcaoSinc` | QR Code não publicado: usa-se o da SVRS |
-| MT | `https://nfe.sefaz.mt.gov.br/nf3ews/services/NF3eRecepcao` | Nomes próprios: `NF3eRecepcao`, `NF3eConsultaNF` |
-| PR | `https://nf3e.fazenda.pr.gov.br/nf3e/NF3eRecepcaoSinc` | QR Code não publicado: usa-se o da SVRS |
+| MS | `https://nf3e.sefaz.ms.gov.br/ws/NF3eRecepcaoSinc` | QR Code: `https://www.dfe.ms.gov.br/nf3e/qrcode` (consulta pública da SEFAZ-MS, mesma URL nos dois ambientes; o portal da SVRS traz, por engano, o `?wsdl` da recepção) |
+| MT | `https://nfe.sefaz.mt.gov.br/nf3ews/services/NF3eRecepcao` | Nomes próprios nas URLs e nos namespaces: `NF3eRecepcao`, `NF3eConsultaNF` |
+| PR | `https://nf3e.fazenda.pr.gov.br/nf3e/NF3eRecepcaoSinc` | QR Code não publicado e sem página pública da SEFAZ-PR: usa-se o da SVRS, como o ACBr (`ACBrNF3eServicos.ini`). Sem confirmação oficial |
 | SVRS | `https://nf3e.svrs.rs.gov.br/ws/nf3eRecepcaoSinc/nf3eRecepcaoSinc.asmx` | QR Code: `https://dfe-portal.svrs.rs.gov.br/nf3e/qrCode` |
 | SC (QR Code) | webservices da SVRS | QR Code: `https://sat.sef.sc.gov.br/nf3e/consulta` (homologação: `sathomologa`) |
 
@@ -48,8 +48,18 @@ Os endereços de homologação estão em `EnderecadorNF3e`. Para outros endereç
 | NF3eStatusServico | `nf3eStatusServicoNF` | `consStatServNF3e` |
 | NF3eRecepcaoEvento | `nf3eRecepcaoEvento` | `eventoNF3e` assinado |
 
-Namespace e soapAction: `http://www.portalfiscal.inf.br/nf3e/wsdl/{Servico}/{operacao}`. Os WSDLs oficiais da SVRS
-estão em `NF3e.Wsdl/Wsdl`.
+Namespace: `http://www.portalfiscal.inf.br/nf3e/wsdl/{Servico}`; soapAction: `{namespace}/{operacao}`. Os WSDLs
+oficiais da SVRS estão em `NF3e.Wsdl/Wsdl`. Nem todo autorizador publica os mesmos nomes. Os valores abaixo foram
+conferidos nos `?wsdl` de homologação e produção em 21/12/2026, e o `EnderecadorNF3e` os informa em
+`UrlNF3e.Contrato*` (`ContratoSoapNF3e`):
+
+| Autorizador | Recepção | Consulta | Status | Eventos |
+|-------------|----------|----------|--------|---------|
+| SVRS, MS | `NF3eRecepcaoSinc/nf3eRecepcao` | `NF3eConsulta/nf3eConsultaNF` | `NF3eStatusServico/nf3eStatusServicoNF` | `NF3eRecepcaoEvento/nf3eRecepcaoEvento` |
+| MG, PR | `NF3eRecepcaoSinc/NF3eRecepcao` | `NF3eConsulta/NF3eConsultaNF` | `NF3eStatusServico/NF3eStatusServicoNF` | `NF3eRecepcaoEvento/NF3eRecepcaoEvento` |
+| MT | `NF3eRecepcao/nf3eRecepcao` | `NF3eConsultaNF/nf3eConsultaNF` | igual à SVRS | igual à SVRS |
+
+Ao informar `ConfiguracaoServicoNF3e.Urls`, os contratos nulos usam o padrão da SVRS.
 
 ## Uso
 

@@ -36,6 +36,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Xml;
 using CTe.CTeOSDocumento.Common;
+using NF3e.Classes.Servicos;
 using NF3e.Servicos.Wsdl;
 using NF3e.Wsdl.Servicos;
 
@@ -69,9 +70,9 @@ internal sealed class FabricaWsdlFalsa : INF3eWsdlFactory
     public Chamada Ultima => Chamadas[Chamadas.Count - 1];
 
     /// <inheritdoc />
-    public INF3eServicoWsdl Criar(ServicoNF3e servico, WsdlConfiguracao configuracao)
+    public INF3eServicoWsdl Criar(ServicoNF3e servico, WsdlConfiguracao configuracao, ContratoSoapNF3e? contrato = null)
     {
-        return new ClienteFalso(this, servico, configuracao);
+        return new ClienteFalso(this, servico, configuracao, contrato);
     }
 
     /// <summary>Dados de uma chamada ao webservice simulado.</summary>
@@ -79,16 +80,19 @@ internal sealed class FabricaWsdlFalsa : INF3eWsdlFactory
     /// <param name="Configuracao">Configuração recebida pela fábrica.</param>
     /// <param name="Enviado">XML enviado (sem envelope).</param>
     /// <param name="Assincrona">Indica se foi usado ExecutarAsync.</param>
-    internal sealed record Chamada(ServicoNF3e Servico, WsdlConfiguracao Configuracao, XmlNode Enviado, bool Assincrona);
+    /// <param name="Contrato">Namespace e soapAction recebidos pela fábrica (<c>null</c> = padrão da SVRS).</param>
+    internal sealed record Chamada(ServicoNF3e Servico, WsdlConfiguracao Configuracao, XmlNode Enviado, bool Assincrona, ContratoSoapNF3e? Contrato);
 
     private sealed class ClienteFalso : INF3eServicoWsdl
     {
         private readonly FabricaWsdlFalsa _fabrica;
         private readonly ServicoNF3e _servico;
         private readonly WsdlConfiguracao _configuracao;
+        private readonly ContratoSoapNF3e? _contrato;
 
-        public ClienteFalso(FabricaWsdlFalsa fabrica, ServicoNF3e servico, WsdlConfiguracao configuracao)
+        public ClienteFalso(FabricaWsdlFalsa fabrica, ServicoNF3e servico, WsdlConfiguracao configuracao, ContratoSoapNF3e? contrato)
         {
+            _contrato = contrato;
             _fabrica = fabrica;
             _servico = servico;
             _configuracao = configuracao;
@@ -106,7 +110,7 @@ internal sealed class FabricaWsdlFalsa : INF3eWsdlFactory
 
         private XmlNode Responder(XmlNode dadosMsg, bool assincrona)
         {
-            _fabrica.Chamadas.Add(new Chamada(_servico, _configuracao, dadosMsg, assincrona));
+            _fabrica.Chamadas.Add(new Chamada(_servico, _configuracao, dadosMsg, assincrona, _contrato));
             var documento = new XmlDocument { PreserveWhitespace = true };
             documento.LoadXml(_fabrica._responder(dadosMsg));
             return documento.DocumentElement!;

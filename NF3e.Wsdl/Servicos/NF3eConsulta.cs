@@ -37,7 +37,7 @@ namespace NF3e.Wsdl.Servicos
     /// <summary>
     /// Webservice de consulta da situação da NF3e (MOC Visão Geral §4.5). Recebe <c>consSitNF3e</c> e devolve <c>retConsSitNF3e</c>.
     /// </summary>
-    /// <remarks>WSDL: <c>http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eConsulta</c>; soapAction: <c>http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eConsulta/nf3eConsultaNF</c>.</remarks>
+    /// <remarks>WSDL da SVRS (padrão; MG, PR e MT diferem, ver <c>ContratoSoapNF3e</c> e <c>EnderecadorNF3e</c>): <c>http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eConsulta</c>; soapAction: <c>http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eConsulta/nf3eConsultaNF</c>.</remarks>
     public sealed class NF3eConsulta : NF3eServicoWsdlBase
     {
         /// <summary>
@@ -48,11 +48,21 @@ namespace NF3e.Wsdl.Servicos
         {
         }
 
-        /// <inheritdoc />
-        public override string NomeServico { get { return "NF3eConsulta"; } }
+        /// <summary>
+        /// Cria o cliente do webservice NF3eConsulta com o namespace e a soapAction do autorizador.
+        /// </summary>
+        /// <param name="configuracao">Configuração do webservice (URL, certificado digital e timeout em milissegundos).</param>
+        /// <param name="nomeServico">Nome do serviço no namespace do WSDL do autorizador; <c>null</c> ou vazio usa o padrão da SVRS.</param>
+        /// <param name="nomeOperacao">Nome da operação na soapAction do autorizador; <c>null</c> ou vazio usa o padrão da SVRS.</param>
+        public NF3eConsulta(WsdlConfiguracao configuracao, string nomeServico, string nomeOperacao) : base(configuracao, nomeServico, nomeOperacao)
+        {
+        }
 
         /// <inheritdoc />
-        public override string NomeOperacao { get { return "nf3eConsultaNF"; } }
+        protected override string NomeServicoPadrao { get { return "NF3eConsulta"; } }
+
+        /// <inheritdoc />
+        protected override string NomeOperacaoPadrao { get { return "nf3eConsultaNF"; } }
 
         /// <inheritdoc />
         public override bool CompactarMensagem { get { return false; } }

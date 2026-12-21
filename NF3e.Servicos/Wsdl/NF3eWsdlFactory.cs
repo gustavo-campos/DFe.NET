@@ -31,6 +31,7 @@
 /* Rua Comendador Francisco josé da Cunha, 111 - Itabaiana - SE - 49500-000     */
 /********************************************************************************/
 using CTe.CTeOSDocumento.Common;
+using NF3e.Classes.Servicos;
 using NF3e.Wsdl.Servicos;
 
 namespace NF3e.Servicos.Wsdl
@@ -43,8 +44,9 @@ namespace NF3e.Servicos.Wsdl
         /// <summary>Cria o cliente de um webservice da NF3e.</summary>
         /// <param name="servico">Serviço.</param>
         /// <param name="configuracao">URL, certificado e timeout.</param>
+        /// <param name="contrato">Namespace e soapAction do WSDL do autorizador (<see cref="NF3e.Utils.Enderecos.UrlNF3e"/>); <c>null</c> usa o padrão da SVRS.</param>
         /// <returns>O cliente SOAP.</returns>
-        INF3eServicoWsdl Criar(ServicoNF3e servico, WsdlConfiguracao configuracao);
+        INF3eServicoWsdl Criar(ServicoNF3e servico, WsdlConfiguracao configuracao, ContratoSoapNF3e contrato = null);
     }
 
     /// <summary>Webservices da NF3e.</summary>
@@ -69,14 +71,16 @@ namespace NF3e.Servicos.Wsdl
     public class NF3eWsdlFactory : INF3eWsdlFactory
     {
         /// <inheritdoc />
-        public INF3eServicoWsdl Criar(ServicoNF3e servico, WsdlConfiguracao configuracao)
+        public INF3eServicoWsdl Criar(ServicoNF3e servico, WsdlConfiguracao configuracao, ContratoSoapNF3e contrato = null)
         {
+            var nomeServico = contrato != null ? contrato.NomeServico : null;
+            var nomeOperacao = contrato != null ? contrato.NomeOperacao : null;
             switch (servico)
             {
-                case ServicoNF3e.Recepcao: return new NF3eRecepcaoSinc(configuracao);
-                case ServicoNF3e.Consulta: return new NF3eConsulta(configuracao);
-                case ServicoNF3e.StatusServico: return new NF3eStatusServico(configuracao);
-                default: return new NF3eRecepcaoEvento(configuracao);
+                case ServicoNF3e.Recepcao: return new NF3eRecepcaoSinc(configuracao, nomeServico, nomeOperacao);
+                case ServicoNF3e.Consulta: return new NF3eConsulta(configuracao, nomeServico, nomeOperacao);
+                case ServicoNF3e.StatusServico: return new NF3eStatusServico(configuracao, nomeServico, nomeOperacao);
+                default: return new NF3eRecepcaoEvento(configuracao, nomeServico, nomeOperacao);
             }
         }
     }

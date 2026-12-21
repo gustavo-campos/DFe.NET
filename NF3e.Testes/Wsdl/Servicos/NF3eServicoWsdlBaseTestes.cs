@@ -37,6 +37,7 @@ using System.Xml;
 using CTe.CTeOSDocumento.Common;
 using DFe.Utils;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using NF3e.Classes.Servicos;
 using NF3e.Servicos.Wsdl;
 using NF3e.Testes.Comum;
 using NF3e.Utils.Extensoes;
@@ -95,6 +96,48 @@ public class NF3eServicoWsdlBaseTestes
         Assert.AreEqual("http://www.portalfiscal.inf.br/nf3e/wsdl/" + servico, namespaceWsdl);
         Assert.AreEqual("http://www.portalfiscal.inf.br/nf3e/wsdl/" + servico + "/" + operacao, soapAction);
         Assert.AreEqual(Configuracao().Url, cliente.Url);
+    }
+
+    [TestMethod("Dado o contrato do WSDL de MT, quando montado o envelope da recepção, então namespace e soapAction são NF3eRecepcao")]
+    public void DadoContratoDeMtQuandoMontadoEnvelopeEntaoNamespaceDeMt()
+    {
+        // Arrange
+        var cliente = new NF3eRecepcaoSinc(Configuracao(), "NF3eRecepcao", "nf3eRecepcao");
+        var xml = NF3eDadosTeste.Preparar(NF3eDadosTeste.Base()).ObterXmlString();
+
+        // Act
+        var envelope = cliente.MontarEnvelope(Carregar(xml));
+
+        // Assert
+        Assert.AreEqual("http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eRecepcao", cliente.NamespaceWsdl);
+        Assert.AreEqual("http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eRecepcao/nf3eRecepcao", cliente.SoapAction);
+        Assert.IsNotNull(DadosMsg(envelope, "http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eRecepcao"), envelope.OuterXml);
+        Assert.IsTrue(cliente.CompactarMensagem);
+    }
+
+    [TestMethod("Dado o contrato do WSDL de MG e PR, quando lida a soapAction, então a operação tem inicial maiúscula")]
+    [DataRow(typeof(NF3eRecepcaoSinc), "NF3eRecepcaoSinc", "NF3eRecepcao")]
+    [DataRow(typeof(NF3eConsulta), "NF3eConsulta", "NF3eConsultaNF")]
+    [DataRow(typeof(NF3eStatusServico), "NF3eStatusServico", "NF3eStatusServicoNF")]
+    [DataRow(typeof(NF3eRecepcaoEvento), "NF3eRecepcaoEvento", "NF3eRecepcaoEvento")]
+    public void DadoContratoDeMgPrQuandoLidaSoapActionEntaoOperacaoMaiuscula(Type tipo, string servico, string operacao)
+    {
+        // Arrange
+        var cliente = (NF3eServicoWsdlBase)Activator.CreateInstance(tipo, Configuracao(), servico, operacao)!;
+
+        // Act
+        var soapAction = cliente.SoapAction;
+
+        // Assert
+        Assert.AreEqual("http://www.portalfiscal.inf.br/nf3e/wsdl/" + servico + "/" + operacao, soapAction);
+    }
+
+    [TestMethod("Dado um contrato com nome vazio, quando criado, então lança ArgumentException")]
+    [DataRow("", "nf3eRecepcao")]
+    [DataRow("NF3eRecepcao", " ")]
+    public void DadoContratoVazioQuandoCriadoEntaoLancaExcecao(string servico, string operacao)
+    {
+        Assert.ThrowsException<ArgumentException>(() => new ContratoSoapNF3e(servico, operacao));
     }
 
     [TestMethod("Dada uma NF3e assinada, quando montado o envelope da recepção, então nf3eDadosMsg é Base64 de GZip que descompacta no XML original")]
@@ -230,10 +273,39 @@ public class NF3eServicoWsdlBaseTestes
         Assert.AreEqual(RetornosSefazTeste.StatusServicoMg, retorno.OuterXml);
     }
 
+    [TestMethod("Dada a resposta real do PR (invólucro {operação}Result em vez de nf3eResultMsg), quando extraído o retorno, então devolve o elemento de retorno")]
+    [DataRow("<env:Envelope xmlns:env=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><env:Header><nf3eCabecMsg xmlns=\"http://www.portalfiscal.inf.br/nf3e\"><cUF xmlns=\"http://www.portalfiscal.inf.br/nf3e\">41</cUF><versaoDados xmlns=\"http://www.portalfiscal.inf.br/nf3e\">1.00</versaoDados></nf3eCabecMsg></env:Header><env:Body xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><nf3eStatusServicoNFResult xmlns=\"http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eStatusServico\"><retConsStatServNF3e xmlns=\"http://www.portalfiscal.inf.br/nf3e\" versao=\"1.00\"><tpAmb>2</tpAmb><verAplic>PR-v1.3.30</verAplic><cStat>107</cStat><xMotivo>Servico em Operacao</xMotivo><cUF>41</cUF><dhRecbto>2026-12-21T12:11:00-03:00</dhRecbto><tMed>1</tMed></retConsStatServNF3e></nf3eStatusServicoNFResult></env:Body></env:Envelope>", "retConsStatServNF3e", "107")]
+    [DataRow("<env:Envelope xmlns:env=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><env:Header/><env:Body xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><nf3eRecepcaoLoteResult xmlns=\"http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eConsulta\"><retConsSitNF3e xmlns=\"http://www.portalfiscal.inf.br/nf3e\" versao=\"1.00\"><tpAmb>2</tpAmb><verAplic>PR-v1.3.30</verAplic><cStat>217</cStat><xMotivo>NF3e nao consta na base de dados da SEFAZ</xMotivo><cUF>41</cUF></retConsSitNF3e></nf3eRecepcaoLoteResult></env:Body></env:Envelope>", "retConsSitNF3e", "217")]
+    public void DadaRespostaDoPrQuandoExtraidoEntaoDevolveRetorno(string resposta, string elemento, string cStat)
+    {
+        // Act
+        var retorno = NF3eServicoWsdlBase.ExtrairRetorno(resposta);
+
+        // Assert
+        Assert.AreEqual(elemento, retorno.LocalName);
+        Assert.AreEqual(NamespaceNF3e, retorno.NamespaceURI);
+        Assert.AreEqual(cStat, retorno["cStat", NamespaceNF3e]!.InnerText);
+    }
+
+    [TestMethod("Dada uma resposta SOAP sem invólucro, com o retorno direto no Body, quando extraído, então devolve o retorno")]
+    public void DadaRespostaComRetornoDiretoNoBodyQuandoExtraidoEntaoDevolveRetorno()
+    {
+        // Arrange
+        var resposta = "<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><soap:Body>" + RetornosSefazTeste.StatusServicoMg + "</soap:Body></soap:Envelope>";
+
+        // Act
+        var retorno = NF3eServicoWsdlBase.ExtrairRetorno(resposta);
+
+        // Assert
+        Assert.AreEqual(RetornosSefazTeste.StatusServicoMg, retorno.OuterXml);
+    }
+
     [TestMethod("Dada uma resposta SOAP sem nf3eResultMsg ou sem elemento de retorno, quando extraído, então lança InvalidOperationException com mensagem clara")]
     [DataRow("<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><soap:Body><soap:Fault><soap:Reason>erro</soap:Reason></soap:Fault></soap:Body></soap:Envelope>")]
     [DataRow("<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><soap:Body><nf3eResultMsg xmlns=\"http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eRecepcaoSinc\">H4sIAAAA</nf3eResultMsg></soap:Body></soap:Envelope>")]
     [DataRow("<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><soap:Body><nf3eResultMsg xmlns=\"http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eRecepcaoSinc\"/></soap:Body></soap:Envelope>")]
+    [DataRow("<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><soap:Body><nf3eRecepcaoResult xmlns=\"http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eRecepcao\"/></soap:Body></soap:Envelope>")]
+    [DataRow("<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><soap:Body/></soap:Envelope>")]
     public void DadaRespostaSemRetornoQuandoExtraidoEntaoLancaComMensagemClara(string resposta)
     {
         // Arrange / Act

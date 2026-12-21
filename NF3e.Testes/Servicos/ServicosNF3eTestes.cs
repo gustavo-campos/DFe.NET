@@ -167,6 +167,7 @@ public class ServicosNF3eTestes
         Assert.AreEqual(ServicoNF3e.Recepcao, fabrica.Ultima.Servico);
         Assert.IsTrue(fabrica.Ultima.Assincrona);
         Assert.AreEqual(EnderecadorNF3e.ObterUrls(Estado.RS, TipoAmbiente.Homologacao).NF3eRecepcao, fabrica.Ultima.Configuracao.Url);
+        Assert.IsNull(fabrica.Ultima.Contrato, "SVRS usa o contrato padrão.");
         Assert.AreSame(CertificadoTeste.Certificado, fabrica.Ultima.Configuracao.CertificadoDigital);
         Assert.AreEqual(retorno.EnvioXml, OuterXml(fabrica.Ultima.Enviado));
     }
@@ -221,6 +222,7 @@ public class ServicosNF3eTestes
         Assert.AreEqual("Rejeição: IE do emitente não vinculada ao CNPJ", retorno.Retorno.xMotivo);
         Assert.AreEqual(RetornosSefazTeste.RejeicaoMg231, retorno.RetornoXml);
         Assert.AreEqual("https://hnf3e.fazenda.mg.gov.br/nf3e/services/NF3eRecepcaoSinc", fabrica.Ultima.Configuracao.Url);
+        Assert.AreEqual("NF3eRecepcao", fabrica.Ultima.Contrato!.NomeOperacao, "MG publica a operação com inicial maiúscula.");
     }
 
     [TestMethod("Dado um retNF3e de rejeição sem protNF3e, quando autorizada, então Autorizada é falso")]
@@ -339,6 +341,7 @@ public class ServicosNF3eTestes
         // Assert
         Assert.AreEqual(ServicoNF3e.Consulta, fabrica.Ultima.Servico);
         Assert.AreEqual("https://hnf3e.fazenda.mg.gov.br/nf3e/services/NF3eConsulta", fabrica.Ultima.Configuracao.Url);
+        Assert.AreEqual("NF3eConsulta/NF3eConsultaNF", fabrica.Ultima.Contrato!.NomeServico + "/" + fabrica.Ultima.Contrato.NomeOperacao);
         Assert.AreEqual("consSitNF3e", (fabrica.Ultima.Enviado as XmlDocument)!.DocumentElement!.LocalName);
         Assert.AreEqual(ChaveMg, Texto(fabrica.Ultima.Enviado, "chNF3e"));
         Assert.AreEqual("2", Texto(fabrica.Ultima.Enviado, "tpAmb"));

@@ -39,6 +39,7 @@ using DFe.Classes.Entidades;
 using DFe.Classes.Flags;
 using DFe.Utils;
 using NF3e.Classes.Flags;
+using NF3e.Classes.Servicos;
 using NF3e.Classes.Servicos.Autorizacao;
 using NF3e.Classes.Servicos.Consulta;
 using NF3e.Classes.Servicos.Evento;
@@ -109,7 +110,7 @@ namespace NF3e.Servicos
         {
             var xml = Preparar(nf3e);
             var ide = nf3e.infNF3e.ide;
-            var cliente = CriarCliente(ServicoNF3e.Recepcao, _configuracao.ObterUrls(ide.cUF, ide.tpAmb).NF3eRecepcao);
+            var cliente = CriarCliente(ServicoNF3e.Recepcao, _configuracao.ObterUrls(ide.cUF, ide.tpAmb));
             var retorno = cliente.Executar(CarregarXml(xml));
             return MontarRetornoAutorizacao(xml, retorno.OuterXml);
         }
@@ -141,7 +142,7 @@ namespace NF3e.Servicos
             var xml = FuncoesXml.ClasseParaXmlString(consulta);
             Validar(xml);
 
-            var cliente = CriarCliente(ServicoNF3e.Consulta, _configuracao.ObterUrls(uf, _configuracao.tpAmb).NF3eConsulta);
+            var cliente = CriarCliente(ServicoNF3e.Consulta, _configuracao.ObterUrls(uf, _configuracao.tpAmb));
             var retorno = await cliente.ExecutarAsync(CarregarXml(xml)).ConfigureAwait(false);
             return new RetornoServicoNF3e<RetConsSitNF3e>(xml, retorno.OuterXml, FuncoesXml.XmlStringParaClasse<RetConsSitNF3e>(retorno.OuterXml));
         }
@@ -153,7 +154,7 @@ namespace NF3e.Servicos
             var xml = FuncoesXml.ClasseParaXmlString(consulta);
             Validar(xml);
 
-            var cliente = CriarCliente(ServicoNF3e.StatusServico, _configuracao.ObterUrls(_configuracao.cUF, _configuracao.tpAmb).NF3eStatusServico);
+            var cliente = CriarCliente(ServicoNF3e.StatusServico, _configuracao.ObterUrls(_configuracao.cUF, _configuracao.tpAmb));
             var retorno = await cliente.ExecutarAsync(CarregarXml(xml)).ConfigureAwait(false);
             return new RetornoServicoNF3e<RetConsStatServNF3e>(xml, retorno.OuterXml, FuncoesXml.XmlStringParaClasse<RetConsStatServNF3e>(retorno.OuterXml));
         }
@@ -172,7 +173,7 @@ namespace NF3e.Servicos
             Validar(xml);
 
             var uf = ObterUfDaChave(evento.infEvento.chNF3e);
-            var cliente = CriarCliente(ServicoNF3e.RecepcaoEvento, _configuracao.ObterUrls(uf, evento.infEvento.tpAmb).NF3eRecepcaoEvento);
+            var cliente = CriarCliente(ServicoNF3e.RecepcaoEvento, _configuracao.ObterUrls(uf, evento.infEvento.tpAmb));
             var retorno = await cliente.ExecutarAsync(CarregarXml(xml)).ConfigureAwait(false);
 
             return ProcessarRetorno(xml, retorno.OuterXml, retornoXml =>
@@ -243,7 +244,7 @@ namespace NF3e.Servicos
 
         private async Task<RetornoAutorizacaoNF3e> EnviarAsync(string xml, Estado uf, TipoAmbiente ambiente)
         {
-            var cliente = CriarCliente(ServicoNF3e.Recepcao, _configuracao.ObterUrls(uf, ambiente).NF3eRecepcao);
+            var cliente = CriarCliente(ServicoNF3e.Recepcao, _configuracao.ObterUrls(uf, ambiente));
             var retorno = await cliente.ExecutarAsync(CarregarXml(xml)).ConfigureAwait(false);
             return MontarRetornoAutorizacao(xml, retorno.OuterXml);
         }
@@ -281,9 +282,19 @@ namespace NF3e.Servicos
             }
         }
 
-        private INF3eServicoWsdl CriarCliente(ServicoNF3e servico, string url)
+        private INF3eServicoWsdl CriarCliente(ServicoNF3e servico, UrlNF3e urls)
         {
             ExigirCertificado();
+            string url;
+            ContratoSoapNF3e contrato;
+            switch (servico)
+            {
+                case ServicoNF3e.Recepcao: url = urls.NF3eRecepcao; contrato = urls.ContratoRecepcao; break;
+                case ServicoNF3e.Consulta: url = urls.NF3eConsulta; contrato = urls.ContratoConsulta; break;
+                case ServicoNF3e.StatusServico: url = urls.NF3eStatusServico; contrato = urls.ContratoStatusServico; break;
+                default: url = urls.NF3eRecepcaoEvento; contrato = urls.ContratoRecepcaoEvento; break;
+            }
+
             var configuracaoWsdl = new WsdlConfiguracao
             {
                 Url = url,
@@ -292,7 +303,7 @@ namespace NF3e.Servicos
                 Versao = _configuracao.VersaoLeiaute,
                 CodigoIbgeEstado = ((int)_configuracao.cUF).ToString(CultureInfo.InvariantCulture)
             };
-            return _wsdlFactory.Criar(servico, configuracaoWsdl);
+            return _wsdlFactory.Criar(servico, configuracaoWsdl, contrato);
         }
 
         private void Validar(string xml)

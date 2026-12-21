@@ -33,6 +33,7 @@
 using System;
 using DFe.Classes.Entidades;
 using DFe.Classes.Flags;
+using NF3e.Classes.Servicos;
 
 namespace NF3e.Utils.Enderecos
 {
@@ -49,16 +50,33 @@ namespace NF3e.Utils.Enderecos
     /// Desde a NT 2024.002 v1.01 a recepção é apenas síncrona (NF3eRecepcaoSinc); o serviço de lotes foi desativado.
     /// </para>
     /// <para>
+    /// Namespace e soapAction: conferidos nos <c>?wsdl</c> de homologação e produção de cada autorizador em 21/12/2026
+    /// (ver <see cref="ContratoSoapNF3e"/>). SVRS e MS seguem os WSDLs da SVRS; MG e PR usam as mesmas operações com
+    /// inicial maiúscula; MT usa os namespaces <c>NF3eRecepcao</c> e <c>NF3eConsultaNF</c>.
+    /// </para>
+    /// <para>
     /// URL do QR Code (MOC Visão Geral §9): MG, MT, SVRS e SC (que usa a SVRS para os webservices) publicam a
-    /// URL. MG publica só a de produção, usada também em homologação, pois o parâmetro <c>tpAmb</c> do QR Code
-    /// identifica o ambiente. MS e PR não publicam URL de QR Code no portal: usa-se a da SVRS, e o emissor pode
-    /// informar outros endereços em <c>ConfiguracaoServicoNF3e.Urls</c>.
+    /// URL no portal. MG publica só a de produção, usada também em homologação, pois o parâmetro <c>tpAmb</c> do QR
+    /// Code identifica o ambiente.
+    /// </para>
+    /// <para>
+    /// MS: o portal da SVRS traz, por engano, o próprio <c>NF3eRecepcaoSinc?wsdl</c> como QR Code. A SEFAZ-MS mantém a
+    /// consulta pública da NF3e em <c>https://www.dfe.ms.gov.br/nf3e/qrcode</c>, que lê <c>chNF3e</c>, <c>tpAmb</c> e
+    /// <c>sign</c> da URL (conferido em 21/12/2026); como em MG, o mesmo endereço atende os dois ambientes.
+    /// </para>
+    /// <para>
+    /// PR: o portal não publica URL de QR Code e a SEFAZ-PR não tem página pública da NF3e. Usa-se a da SVRS, como
+    /// faz o ACBr (<c>ACBrNF3eServicos.ini</c>, seções <c>NF3e_PR_P</c> e <c>NF3e_PR_H</c>). Falta confirmação oficial: o
+    /// emissor pode informar outro endereço em <c>ConfiguracaoServicoNF3e.Urls</c>.
     /// </para>
     /// </remarks>
     public static class EnderecadorNF3e
     {
         /// <summary>URL do QR Code da SVRS (produção e homologação).</summary>
         public const string QrCodeSvrs = "https://dfe-portal.svrs.rs.gov.br/nf3e/qrCode";
+
+        /// <summary>URL do QR Code da SEFAZ-MS (produção e homologação).</summary>
+        public const string QrCodeMs = "https://www.dfe.ms.gov.br/nf3e/qrcode";
 
         /// <summary>
         /// Devolve o autorizador da NF3e para a UF do emitente.
@@ -108,24 +126,27 @@ namespace NF3e.Utils.Enderecos
                 case AutorizadorNF3e.MG:
                 {
                     var host = producao ? "https://nf3e.fazenda.mg.gov.br" : "https://hnf3e.fazenda.mg.gov.br";
-                    return Montar(autorizador, host + "/nf3e/services/", "NF3eRecepcaoSinc", "NF3eConsulta", "NF3eStatusServico", "NF3eRecepcaoEvento",
-                        "https://portalsped.fazenda.mg.gov.br/portalnf3e/sistema/qrcode.xhtml");
+                    return OperacoesComInicialMaiuscula(Montar(autorizador, host + "/nf3e/services/", "NF3eRecepcaoSinc", "NF3eConsulta", "NF3eStatusServico", "NF3eRecepcaoEvento",
+                        "https://portalsped.fazenda.mg.gov.br/portalnf3e/sistema/qrcode.xhtml"));
                 }
                 case AutorizadorNF3e.MS:
                 {
                     var host = producao ? "https://nf3e.sefaz.ms.gov.br" : "https://hom.nf3e.sefaz.ms.gov.br";
-                    return Montar(autorizador, host + "/ws/", "NF3eRecepcaoSinc", "NF3eConsulta", "NF3eStatusServico", "NF3eRecepcaoEvento", QrCodeSvrs);
+                    return Montar(autorizador, host + "/ws/", "NF3eRecepcaoSinc", "NF3eConsulta", "NF3eStatusServico", "NF3eRecepcaoEvento", QrCodeMs);
                 }
                 case AutorizadorNF3e.MT:
                 {
                     var host = producao ? "https://nfe.sefaz.mt.gov.br" : "https://homologacao.sefaz.mt.gov.br";
                     var qrCode = producao ? "https://www.sefaz.mt.gov.br/nf3e/QRCode" : "https://homologacao.sefaz.mt.gov.br/nf3e/QRCode";
-                    return Montar(autorizador, host + "/nf3ews/services/", "NF3eRecepcao", "NF3eConsultaNF", "NF3eStatusServico", "NF3eRecepcaoEvento", qrCode);
+                    var urls = Montar(autorizador, host + "/nf3ews/services/", "NF3eRecepcao", "NF3eConsultaNF", "NF3eStatusServico", "NF3eRecepcaoEvento", qrCode);
+                    urls.ContratoRecepcao = new ContratoSoapNF3e("NF3eRecepcao", "nf3eRecepcao");
+                    urls.ContratoConsulta = new ContratoSoapNF3e("NF3eConsultaNF", "nf3eConsultaNF");
+                    return urls;
                 }
                 case AutorizadorNF3e.PR:
                 {
                     var host = producao ? "https://nf3e.fazenda.pr.gov.br" : "https://homologacao.nf3e.fazenda.pr.gov.br";
-                    return Montar(autorizador, host + "/nf3e/", "NF3eRecepcaoSinc", "NF3eConsulta", "NF3eStatusServico", "NF3eRecepcaoEvento", QrCodeSvrs);
+                    return OperacoesComInicialMaiuscula(Montar(autorizador, host + "/nf3e/", "NF3eRecepcaoSinc", "NF3eConsulta", "NF3eStatusServico", "NF3eRecepcaoEvento", QrCodeSvrs));
                 }
                 case AutorizadorNF3e.SVRS:
                 {
@@ -136,6 +157,18 @@ namespace NF3e.Utils.Enderecos
                 default:
                     throw new ArgumentOutOfRangeException(nameof(autorizador), autorizador, "Autorizador da NF3e não suportado.");
             }
+        }
+
+        /// <summary>
+        /// MG e PR: os WSDLs usam os namespaces da SVRS, mas as operações (soapAction) com inicial maiúscula.
+        /// </summary>
+        private static UrlNF3e OperacoesComInicialMaiuscula(UrlNF3e urls)
+        {
+            urls.ContratoRecepcao = new ContratoSoapNF3e("NF3eRecepcaoSinc", "NF3eRecepcao");
+            urls.ContratoConsulta = new ContratoSoapNF3e("NF3eConsulta", "NF3eConsultaNF");
+            urls.ContratoStatusServico = new ContratoSoapNF3e("NF3eStatusServico", "NF3eStatusServicoNF");
+            urls.ContratoRecepcaoEvento = new ContratoSoapNF3e("NF3eRecepcaoEvento", "NF3eRecepcaoEvento");
+            return urls;
         }
 
         private static UrlNF3e Montar(AutorizadorNF3e autorizador, string baseUrl, string recepcao, string consulta, string status, string evento, string qrCode)

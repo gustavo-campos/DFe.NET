@@ -30,6 +30,8 @@
 /* http://www.zeusautomacao.com.br/                                             */
 /* Rua Comendador Francisco josé da Cunha, 111 - Itabaiana - SE - 49500-000     */
 /********************************************************************************/
+using NF3e.Classes.Servicos;
+
 namespace NF3e.Utils.Enderecos
 {
     /// <summary>
@@ -57,5 +59,29 @@ namespace NF3e.Utils.Enderecos
         /// (MOC Visão Geral §9).
         /// </summary>
         public string QrCode { get; set; }
+
+        /// <summary>
+        /// Namespace e soapAction da recepção conforme o WSDL do autorizador; <c>null</c> usa o padrão da SVRS
+        /// (<c>NF3eRecepcaoSinc/nf3eRecepcao</c>). MT: <c>NF3eRecepcao/nf3eRecepcao</c>; MG e PR: <c>NF3eRecepcaoSinc/NF3eRecepcao</c>.
+        /// </summary>
+        public ContratoSoapNF3e ContratoRecepcao { get; set; }
+
+        /// <summary>
+        /// Namespace e soapAction da consulta conforme o WSDL do autorizador; <c>null</c> usa o padrão da SVRS
+        /// (<c>NF3eConsulta/nf3eConsultaNF</c>). MT: <c>NF3eConsultaNF/nf3eConsultaNF</c>; MG e PR: <c>NF3eConsulta/NF3eConsultaNF</c>.
+        /// </summary>
+        public ContratoSoapNF3e ContratoConsulta { get; set; }
+
+        /// <summary>
+        /// Namespace e soapAction do status do serviço conforme o WSDL do autorizador; <c>null</c> usa o padrão da SVRS
+        /// (<c>NF3eStatusServico/nf3eStatusServicoNF</c>). MG e PR: <c>NF3eStatusServico/NF3eStatusServicoNF</c>.
+        /// </summary>
+        public ContratoSoapNF3e ContratoStatusServico { get; set; }
+
+        /// <summary>
+        /// Namespace e soapAction da recepção de eventos conforme o WSDL do autorizador; <c>null</c> usa o padrão da SVRS
+        /// (<c>NF3eRecepcaoEvento/nf3eRecepcaoEvento</c>). MG e PR: <c>NF3eRecepcaoEvento/NF3eRecepcaoEvento</c>.
+        /// </summary>
+        public ContratoSoapNF3e ContratoRecepcaoEvento { get; set; }
     }
 }

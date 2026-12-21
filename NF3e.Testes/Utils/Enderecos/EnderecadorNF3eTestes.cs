@@ -80,8 +80,8 @@ public class EnderecadorNF3eTestes
     [TestMethod("Dado um autorizador e um ambiente, quando obtidas as URLs, então devolve os endereços do Portal da NF3e")]
     [DataRow(AutorizadorNF3e.MG, TipoAmbiente.Producao, "https://nf3e.fazenda.mg.gov.br/nf3e/services/NF3eRecepcaoSinc", "https://nf3e.fazenda.mg.gov.br/nf3e/services/NF3eConsulta", "https://nf3e.fazenda.mg.gov.br/nf3e/services/NF3eStatusServico", "https://nf3e.fazenda.mg.gov.br/nf3e/services/NF3eRecepcaoEvento", "https://portalsped.fazenda.mg.gov.br/portalnf3e/sistema/qrcode.xhtml")]
     [DataRow(AutorizadorNF3e.MG, TipoAmbiente.Homologacao, "https://hnf3e.fazenda.mg.gov.br/nf3e/services/NF3eRecepcaoSinc", "https://hnf3e.fazenda.mg.gov.br/nf3e/services/NF3eConsulta", "https://hnf3e.fazenda.mg.gov.br/nf3e/services/NF3eStatusServico", "https://hnf3e.fazenda.mg.gov.br/nf3e/services/NF3eRecepcaoEvento", "https://portalsped.fazenda.mg.gov.br/portalnf3e/sistema/qrcode.xhtml")]
-    [DataRow(AutorizadorNF3e.MS, TipoAmbiente.Producao, "https://nf3e.sefaz.ms.gov.br/ws/NF3eRecepcaoSinc", "https://nf3e.sefaz.ms.gov.br/ws/NF3eConsulta", "https://nf3e.sefaz.ms.gov.br/ws/NF3eStatusServico", "https://nf3e.sefaz.ms.gov.br/ws/NF3eRecepcaoEvento", EnderecadorNF3e.QrCodeSvrs)]
-    [DataRow(AutorizadorNF3e.MS, TipoAmbiente.Homologacao, "https://hom.nf3e.sefaz.ms.gov.br/ws/NF3eRecepcaoSinc", "https://hom.nf3e.sefaz.ms.gov.br/ws/NF3eConsulta", "https://hom.nf3e.sefaz.ms.gov.br/ws/NF3eStatusServico", "https://hom.nf3e.sefaz.ms.gov.br/ws/NF3eRecepcaoEvento", EnderecadorNF3e.QrCodeSvrs)]
+    [DataRow(AutorizadorNF3e.MS, TipoAmbiente.Producao, "https://nf3e.sefaz.ms.gov.br/ws/NF3eRecepcaoSinc", "https://nf3e.sefaz.ms.gov.br/ws/NF3eConsulta", "https://nf3e.sefaz.ms.gov.br/ws/NF3eStatusServico", "https://nf3e.sefaz.ms.gov.br/ws/NF3eRecepcaoEvento", EnderecadorNF3e.QrCodeMs)]
+    [DataRow(AutorizadorNF3e.MS, TipoAmbiente.Homologacao, "https://hom.nf3e.sefaz.ms.gov.br/ws/NF3eRecepcaoSinc", "https://hom.nf3e.sefaz.ms.gov.br/ws/NF3eConsulta", "https://hom.nf3e.sefaz.ms.gov.br/ws/NF3eStatusServico", "https://hom.nf3e.sefaz.ms.gov.br/ws/NF3eRecepcaoEvento", EnderecadorNF3e.QrCodeMs)]
     [DataRow(AutorizadorNF3e.MT, TipoAmbiente.Producao, "https://nfe.sefaz.mt.gov.br/nf3ews/services/NF3eRecepcao", "https://nfe.sefaz.mt.gov.br/nf3ews/services/NF3eConsultaNF", "https://nfe.sefaz.mt.gov.br/nf3ews/services/NF3eStatusServico", "https://nfe.sefaz.mt.gov.br/nf3ews/services/NF3eRecepcaoEvento", "https://www.sefaz.mt.gov.br/nf3e/QRCode")]
     [DataRow(AutorizadorNF3e.MT, TipoAmbiente.Homologacao, "https://homologacao.sefaz.mt.gov.br/nf3ews/services/NF3eRecepcao", "https://homologacao.sefaz.mt.gov.br/nf3ews/services/NF3eConsultaNF", "https://homologacao.sefaz.mt.gov.br/nf3ews/services/NF3eStatusServico", "https://homologacao.sefaz.mt.gov.br/nf3ews/services/NF3eRecepcaoEvento", "https://homologacao.sefaz.mt.gov.br/nf3e/QRCode")]
     [DataRow(AutorizadorNF3e.PR, TipoAmbiente.Producao, "https://nf3e.fazenda.pr.gov.br/nf3e/NF3eRecepcaoSinc", "https://nf3e.fazenda.pr.gov.br/nf3e/NF3eConsulta", "https://nf3e.fazenda.pr.gov.br/nf3e/NF3eStatusServico", "https://nf3e.fazenda.pr.gov.br/nf3e/NF3eRecepcaoEvento", EnderecadorNF3e.QrCodeSvrs)]
@@ -100,6 +100,32 @@ public class EnderecadorNF3eTestes
         Assert.AreEqual(status, urls.NF3eStatusServico);
         Assert.AreEqual(evento, urls.NF3eRecepcaoEvento);
         Assert.AreEqual(qrCode, urls.QrCode);
+    }
+
+    [TestMethod("Dado um autorizador, quando obtidas as URLs, então namespace e soapAction seguem o ?wsdl publicado por ele")]
+    [DataRow(AutorizadorNF3e.MT, "NF3eRecepcao/nf3eRecepcao", "NF3eConsultaNF/nf3eConsultaNF", null, null)]
+    [DataRow(AutorizadorNF3e.MG, "NF3eRecepcaoSinc/NF3eRecepcao", "NF3eConsulta/NF3eConsultaNF", "NF3eStatusServico/NF3eStatusServicoNF", "NF3eRecepcaoEvento/NF3eRecepcaoEvento")]
+    [DataRow(AutorizadorNF3e.PR, "NF3eRecepcaoSinc/NF3eRecepcao", "NF3eConsulta/NF3eConsultaNF", "NF3eStatusServico/NF3eStatusServicoNF", "NF3eRecepcaoEvento/NF3eRecepcaoEvento")]
+    [DataRow(AutorizadorNF3e.MS, null, null, null, null)]
+    [DataRow(AutorizadorNF3e.SVRS, null, null, null, null)]
+    public void DadoAutorizadorQuandoObtidasUrlsEntaoContratoSoapDoWsdl(AutorizadorNF3e autorizador, string? recepcao, string? consulta, string? status, string? evento)
+    {
+        foreach (var ambiente in new[] { TipoAmbiente.Producao, TipoAmbiente.Homologacao })
+        {
+            // Act
+            var urls = EnderecadorNF3e.ObterUrls(autorizador, ambiente);
+
+            // Assert
+            Assert.AreEqual(recepcao, Descrever(urls.ContratoRecepcao), "recepção " + ambiente);
+            Assert.AreEqual(consulta, Descrever(urls.ContratoConsulta), "consulta " + ambiente);
+            Assert.AreEqual(status, Descrever(urls.ContratoStatusServico), "status " + ambiente);
+            Assert.AreEqual(evento, Descrever(urls.ContratoRecepcaoEvento), "evento " + ambiente);
+        }
+    }
+
+    private static string? Descrever(NF3e.Classes.Servicos.ContratoSoapNF3e? contrato)
+    {
+        return contrato == null ? null : contrato.NomeServico + "/" + contrato.NomeOperacao;
     }
 
     [TestMethod("Dada SC, quando obtidas as URLs pela UF, então usa os webservices da SVRS e o QR Code da SEFAZ SC")]
