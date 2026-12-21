@@ -184,13 +184,16 @@ namespace NFAg.Wsdl.Servicos
         /// <para>Sem <c>nfagResultMsg</c>, vale o primeiro elemento do SOAP Body; quando ele é um invólucro do WSDL
         /// (namespace <c>http://www.portalfiscal.inf.br/nfag/wsdl/...</c>, ex.: <c>nfagStatusServicoNFResult</c>), o retorno é
         /// o primeiro elemento dentro dele. Um SOAP Fault não é retorno e lança a exceção.</para>
+        /// <para>A resposta é lida com <see cref="XmlDocument.PreserveWhitespace"/> ligado: o <c>infProt</c> e o <c>infEvento</c>
+        /// vêm assinados pela SEFAZ, e a canonicalização considera os espaços entre elementos. Descartá-los aqui invalidaria
+        /// a assinatura do protocolo gravado no <c>nfagProc</c> e no <c>procEventoNFAg</c>.</para>
         /// </remarks>
         /// <param name="respostaSoap">Texto da resposta SOAP.</param>
         /// <returns>O elemento de retorno.</returns>
         /// <exception cref="InvalidOperationException">Quando a resposta não contém <c>nfagResultMsg</c> com um elemento de retorno.</exception>
         public static XmlNode ExtrairRetorno(string respostaSoap)
         {
-            var documento = new XmlDocument();
+            var documento = new XmlDocument { PreserveWhitespace = true };
             documento.LoadXml(respostaSoap);
 
             foreach (XmlNode resultado in documento.GetElementsByTagName("*"))

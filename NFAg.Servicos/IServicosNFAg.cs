@@ -101,9 +101,12 @@ namespace NFAg.Servicos
         /// <param name="xJust">Justificativa (15 a 255 caracteres).</param>
         /// <param name="dhEvento">Data e hora do evento; padrão: agora, com o fuso local.</param>
         /// <param name="nSeqEvento">Sequencial do evento; o cancelamento usa 1 (regra L02 do MOC Visão Geral §6.1).</param>
+        /// <param name="cnpjPAA">CNPJ do Provedor de Assinatura e Autorização (<c>infEvento/infPAA/CNPJPAA</c>). Informe quando a NFAg é
+        /// faturada por terceiro (<c>tpFat = 2</c>): as regras K17/K18 do MOC Visão Geral 1.00l (§5) exigem o grupo nesse caso e
+        /// o vedam nos demais. <c>null</c> ou vazio: o grupo não é enviado.</param>
         /// <returns>O retorno da SEFAZ.</returns>
         /// <exception cref="RetornoNaoProcessadoNFAgException">A SEFAZ respondeu, mas o retorno não pôde ser processado; a exceção traz o XML enviado e a resposta bruta, que devem ser gravados (o evento pode já estar registrado).</exception>
-        Task<RetornoEventoNFAg> CancelarAsync(string chave, string cnpjAutor, string nProt, string xJust, DateTimeOffset? dhEvento = null, int nSeqEvento = 1);
+        Task<RetornoEventoNFAg> CancelarAsync(string chave, string cnpjAutor, string nProt, string xJust, DateTimeOffset? dhEvento = null, int nSeqEvento = 1, string cnpjPAA = null);
 
         /// <summary>
         /// Monta e envia o evento de vinculação do pagamento (tpEvento 110300, NT 2026.001 v1.01 seção 3 e evVincPgto_v1.00.xsd).
@@ -114,9 +117,12 @@ namespace NFAg.Servicos
         /// <param name="pagamento">Dados da transação de pagamento (TPagamentoRTC).</param>
         /// <param name="nSeqEvento">Sequencial do evento (1 a 99).</param>
         /// <param name="dhEvento">Data e hora do evento; padrão: agora, com o fuso local.</param>
+        /// <param name="cnpjPAA">CNPJ do Provedor de Assinatura e Autorização (<c>infEvento/infPAA/CNPJPAA</c>). Informe quando a NFAg é
+        /// faturada por terceiro (<c>tpFat = 2</c>): as regras K17/K18 do MOC Visão Geral 1.00l (§5) exigem o grupo nesse caso e
+        /// o vedam nos demais. <c>null</c> ou vazio: o grupo não é enviado.</param>
         /// <returns>O retorno da SEFAZ.</returns>
         /// <exception cref="RetornoNaoProcessadoNFAgException">A SEFAZ respondeu, mas o retorno não pôde ser processado.</exception>
-        Task<RetornoEventoNFAg> VincularPagamentoAsync(string chave, string cnpjAutor, string nProt, PagamentoRTC pagamento, int nSeqEvento = 1, DateTimeOffset? dhEvento = null);
+        Task<RetornoEventoNFAg> VincularPagamentoAsync(string chave, string cnpjAutor, string nProt, PagamentoRTC pagamento, int nSeqEvento = 1, DateTimeOffset? dhEvento = null, string cnpjPAA = null);
 
         /// <summary>
         /// Monta e envia o evento de cancelamento da vinculação do pagamento (tpEvento 110301, NT 2026.001 v1.01 seção 4 e evCancVincPgto_v1.00.xsd).
@@ -127,8 +133,11 @@ namespace NFAg.Servicos
         /// <param name="nProtVincPgto">Protocolo do evento de vinculação do pagamento a cancelar.</param>
         /// <param name="nSeqEvento">Sequencial do evento (1 a 99).</param>
         /// <param name="dhEvento">Data e hora do evento; padrão: agora, com o fuso local.</param>
+        /// <param name="cnpjPAA">CNPJ do Provedor de Assinatura e Autorização (<c>infEvento/infPAA/CNPJPAA</c>). Informe quando a NFAg é
+        /// faturada por terceiro (<c>tpFat = 2</c>): as regras K17/K18 do MOC Visão Geral 1.00l (§5) exigem o grupo nesse caso e
+        /// o vedam nos demais. <c>null</c> ou vazio: o grupo não é enviado.</param>
         /// <returns>O retorno da SEFAZ.</returns>
         /// <exception cref="RetornoNaoProcessadoNFAgException">A SEFAZ respondeu, mas o retorno não pôde ser processado.</exception>
-        Task<RetornoEventoNFAg> CancelarVinculacaoPagamentoAsync(string chave, string cnpjAutor, string nProt, string nProtVincPgto, int nSeqEvento = 1, DateTimeOffset? dhEvento = null);
+        Task<RetornoEventoNFAg> CancelarVinculacaoPagamentoAsync(string chave, string cnpjAutor, string nProt, string nProtVincPgto, int nSeqEvento = 1, DateTimeOffset? dhEvento = null, string cnpjPAA = null);
     }
 }

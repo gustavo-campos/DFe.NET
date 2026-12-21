@@ -15,9 +15,17 @@
     <language>pt-BR</language>
     <tags>df-e dfe nfag nf-ag agua saneamento modelo75</tags>
     <dependencies>
-      <group targetFramework=".NETFramework4.6.2" />
-      <group targetFramework="net6.0" />
-      <group targetFramework=".NETStandard2.0" />
+      <!-- DFe.Utils (embutido no pacote) assina com System.Security.Cryptography.Xml: a dependência precisa ser declarada,
+           senão a assinatura falha ao carregar o assembly em quem instala só este pacote. -->
+      <group targetFramework=".NETFramework4.6.2">
+        <dependency id="System.Security.Cryptography.Xml" version="6.0.1" />
+      </group>
+      <group targetFramework="net6.0">
+        <dependency id="System.Security.Cryptography.Xml" version="6.0.1" />
+      </group>
+      <group targetFramework=".NETStandard2.0">
+        <dependency id="System.Security.Cryptography.Xml" version="6.0.1" />
+      </group>
     </dependencies>
   </metadata>
   <files>

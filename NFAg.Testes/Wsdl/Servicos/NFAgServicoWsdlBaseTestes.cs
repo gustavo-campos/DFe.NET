@@ -33,6 +33,8 @@
 
 using System;
 using System.Linq;
+using System.Security.Cryptography.X509Certificates;
+using System.Security.Cryptography.Xml;
 using System.Xml;
 using CTe.CTeOSDocumento.Common;
 using DFe.Utils;
@@ -235,6 +237,30 @@ public class NFAgServicoWsdlBaseTestes
         // Act / Assert
         Assert.ThrowsException<ArgumentNullException>(() => new NFAgConsulta(null!));
         Assert.ThrowsException<ArgumentException>(() => new NFAgConsulta(semUrl));
+    }
+
+    [TestMethod("Dado um protNFAg assinado com espaços entre os elementos do infProt, quando extraído o retorno, então os espaços e a assinatura da SEFAZ são preservados")]
+    public void DadoProtocoloAssinadoComEspacosQuandoExtraidoEntaoAssinaturaConfere()
+    {
+        // Arrange: infProt com quebras de linha e indentação, assinado como a SEFAZ assina (enveloped + C14N).
+        var prot = new XmlDocument { PreserveWhitespace = true };
+        prot.LoadXml("<protNFAg xmlns=\"" + NamespaceNFAg + "\" versao=\"1.00\">\n  <infProt Id=\"NFAG43261212345678000190750010000000011000000017\">\n    <tpAmb>2</tpAmb>\n    <cStat>100</cStat>\n  </infProt>\n</protNFAg>");
+        var assinado = new SignedXml(prot) { SigningKey = CertificadoTeste.Certificado.GetRSAPrivateKey() };
+        var referencia = new Reference("#NFAG43261212345678000190750010000000011000000017");
+        referencia.AddTransform(new XmlDsigEnvelopedSignatureTransform());
+        referencia.AddTransform(new XmlDsigC14NTransform());
+        assinado.AddReference(referencia);
+        assinado.ComputeSignature();
+        prot.DocumentElement!.AppendChild(prot.ImportNode(assinado.GetXml(), true));
+        var resposta = "<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><soap:Body>"
+                     + "<nfagResultMsg xmlns=\"http://www.portalfiscal.inf.br/nfag/wsdl/NFAgRecepcao\">\n  " + prot.DocumentElement.OuterXml + "\n</nfagResultMsg></soap:Body></soap:Envelope>";
+
+        // Act
+        var retorno = NFAgServicoWsdlBase.ExtrairRetorno(resposta);
+
+        // Assert
+        StringAssert.Contains(retorno.OuterXml, "\n    <tpAmb>2</tpAmb>");
+        Assert.IsTrue(CertificadoTeste.AssinaturaConfere(retorno.OuterXml), "A assinatura do infProt deve continuar válida depois da extração.");
     }
 
     [TestMethod("Dada uma resposta SOAP com nfagResultMsg, quando extraído o retorno, então devolve o primeiro elemento filho")]

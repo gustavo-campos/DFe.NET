@@ -440,11 +440,48 @@ public class ServicosNFAgTestes
         Assert.AreEqual(RetornosSefazTeste.NumeroProtocolo, Texto(enviado, "nProt"));
         Assert.AreEqual(EventoDadosTeste.JustificativaValida, Texto(enviado, "xJust"));
         Assert.AreEqual("Cancelamento", Texto(enviado, "descEvento"));
+        Assert.AreEqual(0, (enviado as XmlDocument)!.GetElementsByTagName("infPAA", NamespaceNFAg).Count, "Sem cnpjPAA, o grupo infPAA não vai (regra K18).");
         Assert.IsTrue(CertificadoTeste.AssinaturaConfere(retorno.EnvioXml));
         Assert.IsTrue(retorno.Registrado);
         Assert.IsNotNull(retorno.ProcXml);
         Assert.AreEqual(string.Empty, SchemasTeste.ErrosDe(retorno.ProcXml));
         Assert.AreEqual(TipoEventoNFAg.Cancelamento, retorno.Retorno.infEvento.TipoEvento);
+    }
+
+    [TestMethod("Dada uma NFAg faturada por terceiro (tpFat = 2), quando cancelada com o CNPJ do PAA, então o evento leva infEvento/infPAA, assinado e válido no XSD")]
+    public async Task DadaNFAgFaturadaPorTerceiroQuandoCanceladaComCnpjPaaEntaoEventoLevaInfPaa()
+    {
+        // Arrange
+        var fabrica = new FabricaWsdlFalsa(RetornosSefazTeste.RetEventoNFAg(EventoDadosTeste.Chave, 135, "110111"));
+        using var servicos = new ServicosNFAg(Configuracao(), fabrica);
+
+        // Act
+        var retorno = await servicos.CancelarAsync(EventoDadosTeste.Chave, "12345678000190", RetornosSefazTeste.NumeroProtocolo, EventoDadosTeste.JustificativaValida, DataEvento, cnpjPAA: "11222333000181");
+
+        // Assert
+        Assert.AreEqual("11222333000181", Texto(fabrica.Ultima.Enviado, "CNPJPAA"));
+        Assert.AreEqual(string.Empty, SchemasTeste.ErrosDe(retorno.EnvioXml));
+        Assert.IsTrue(CertificadoTeste.AssinaturaConfere(retorno.EnvioXml));
+    }
+
+    [TestMethod("Dado o CNPJ do PAA, quando vinculado o pagamento ou cancelada a vinculação, então os dois eventos levam infEvento/infPAA válido no XSD")]
+    public async Task DadoCnpjPaaQuandoVinculadoOuCanceladaVinculacaoEntaoEventosLevamInfPaa()
+    {
+        // Arrange
+        var fabrica = new FabricaWsdlFalsa(enviado => RetornosSefazTeste.RetEventoNFAg(EventoDadosTeste.Chave, 135, Texto(enviado, "tpEvento")));
+        using var servicos = new ServicosNFAg(Configuracao(), fabrica);
+        var pagamento = new PagamentoRTC { nPag = "1", idTransacao = "TX1", tpMeioPgto = "17", CNPJReceb = "12345678000190", CNPJBasePSP = "12345678" };
+
+        // Act
+        var vinculacao = await servicos.VincularPagamentoAsync(EventoDadosTeste.Chave, "12345678000190", RetornosSefazTeste.NumeroProtocolo, pagamento, 1, DataEvento, "11222333000181");
+        var envioVinculacao = fabrica.Ultima.Enviado;
+        var cancelamento = await servicos.CancelarVinculacaoPagamentoAsync(EventoDadosTeste.Chave, "12345678000190", RetornosSefazTeste.NumeroProtocolo, RetornosSefazTeste.NumeroProtocolo, 2, DataEvento, "11222333000181");
+
+        // Assert
+        Assert.AreEqual("11222333000181", Texto(envioVinculacao, "CNPJPAA"));
+        Assert.AreEqual("11222333000181", Texto(fabrica.Ultima.Enviado, "CNPJPAA"));
+        Assert.AreEqual(string.Empty, SchemasTeste.ErrosDe(vinculacao.EnvioXml));
+        Assert.AreEqual(string.Empty, SchemasTeste.ErrosDe(cancelamento.EnvioXml));
     }
 
     [TestMethod("Dada uma NFAg autorizada, quando vinculado o pagamento, então envia o evento 110300 com o pgto, válido no XSD")]

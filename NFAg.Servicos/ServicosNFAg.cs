@@ -39,6 +39,7 @@ using DFe.Classes.Entidades;
 using DFe.Classes.Flags;
 using DFe.Utils;
 using NFAg.Classes.Flags;
+using NFAg.Classes.Informacoes;
 using NFAg.Classes.Servicos;
 using NFAg.Classes.Servicos.Autorizacao;
 using NFAg.Classes.Servicos.Consulta;
@@ -187,29 +188,29 @@ namespace NFAg.Servicos
         }
 
         /// <inheritdoc />
-        public Task<RetornoEventoNFAg> CancelarAsync(string chave, string cnpjAutor, string nProt, string xJust, DateTimeOffset? dhEvento = null, int nSeqEvento = 1)
+        public Task<RetornoEventoNFAg> CancelarAsync(string chave, string cnpjAutor, string nProt, string xJust, DateTimeOffset? dhEvento = null, int nSeqEvento = 1, string cnpjPAA = null)
         {
             return EnviarEventoAsync(MontarEvento(chave, cnpjAutor, TipoEventoNFAg.Cancelamento, nSeqEvento, dhEvento,
-                new EvCancNFAg { nProt = nProt, xJust = xJust }));
+                new EvCancNFAg { nProt = nProt, xJust = xJust }, cnpjPAA));
         }
 
         /// <inheritdoc />
-        public Task<RetornoEventoNFAg> VincularPagamentoAsync(string chave, string cnpjAutor, string nProt, PagamentoRTC pagamento, int nSeqEvento = 1, DateTimeOffset? dhEvento = null)
+        public Task<RetornoEventoNFAg> VincularPagamentoAsync(string chave, string cnpjAutor, string nProt, PagamentoRTC pagamento, int nSeqEvento = 1, DateTimeOffset? dhEvento = null, string cnpjPAA = null)
         {
             if (pagamento == null) throw new ArgumentNullException(nameof(pagamento));
 
             return EnviarEventoAsync(MontarEvento(chave, cnpjAutor, TipoEventoNFAg.VinculacaoPagamento, nSeqEvento, dhEvento,
-                new EvVincPgto { nProt = nProt, pgto = pagamento }));
+                new EvVincPgto { nProt = nProt, pgto = pagamento }, cnpjPAA));
         }
 
         /// <inheritdoc />
-        public Task<RetornoEventoNFAg> CancelarVinculacaoPagamentoAsync(string chave, string cnpjAutor, string nProt, string nProtVincPgto, int nSeqEvento = 1, DateTimeOffset? dhEvento = null)
+        public Task<RetornoEventoNFAg> CancelarVinculacaoPagamentoAsync(string chave, string cnpjAutor, string nProt, string nProtVincPgto, int nSeqEvento = 1, DateTimeOffset? dhEvento = null, string cnpjPAA = null)
         {
             return EnviarEventoAsync(MontarEvento(chave, cnpjAutor, TipoEventoNFAg.CancelamentoVinculacaoPagamento, nSeqEvento, dhEvento,
-                new EvCancVincPgto { nProt = nProt, nProtVincPgto = nProtVincPgto }));
+                new EvCancVincPgto { nProt = nProt, nProtVincPgto = nProtVincPgto }, cnpjPAA));
         }
 
-        private EventoNFAg MontarEvento(string chave, string cnpjAutor, TipoEventoNFAg tipo, int nSeqEvento, DateTimeOffset? dhEvento, DetalheEventoNFAg detalhe)
+        private EventoNFAg MontarEvento(string chave, string cnpjAutor, TipoEventoNFAg tipo, int nSeqEvento, DateTimeOffset? dhEvento, DetalheEventoNFAg detalhe, string cnpjPAA)
         {
             if (chave == null || chave.Length != 44) throw new ArgumentException("A chave de acesso da NFAg deve ter 44 caracteres.", nameof(chave));
 
@@ -230,7 +231,9 @@ namespace NFAg.Servicos
                     {
                         versaoEvento = _configuracao.VersaoLeiaute,
                         Evento = detalhe
-                    }
+                    },
+                    // Regras K17/K18 (MOC VG §5): infPAA vai no evento quando a NFAg é faturada por terceiro (tpFat = 2).
+                    infPAA = string.IsNullOrWhiteSpace(cnpjPAA) ? null : new InfPAANFAg { CNPJPAA = cnpjPAA }
                 }
             };
         }

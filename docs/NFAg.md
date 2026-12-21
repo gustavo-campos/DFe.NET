@@ -102,7 +102,9 @@ evento); erros geram `ValidacaoSchemaNFAgException`. Uma resposta que a bibliote
 
 Id do evento (regra K04): `"ID" + tpEvento + chave + nSeqEvento` com 3 dígitos. `infEvento/infPAA` (CNPJ do provedor de
 assinatura e autorização) é opcional no XSD; pelas regras K17/K18 do MOC VG §5, é exigido quando a NFAg é faturada por
-terceiro (`tpFat = 2`) e vedado nos demais casos (exceto eventos do fisco). O evento registrado (cStat 134, 135 ou 136) devolve o
+terceiro (`tpFat = 2`) e vedado nos demais casos (exceto eventos do fisco). Os atalhos `CancelarAsync`,
+`VincularPagamentoAsync` e `CancelarVinculacaoPagamentoAsync` aceitam o parâmetro opcional `cnpjPAA`, que preenche o grupo; sem
+ele, o grupo não é enviado. O evento registrado (cStat 134, 135 ou 136) devolve o
 `procEventoNFAg` montado por composição, com a assinatura original preservada.
 
 ## Particularidades do leiaute
