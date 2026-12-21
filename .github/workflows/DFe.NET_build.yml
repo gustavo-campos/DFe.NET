@@ -83,6 +83,13 @@ jobs:
         dotnet build -p:Version=${{ steps.date.outputs.date }} ".\NF3e.Wsdl\NF3e.Wsdl.csproj" -c "Release"
         dotnet build -p:Version=${{ steps.date.outputs.date }} ".\NF3e.Servicos\NF3e.Servicos.csproj" -c "Release"
         
+    - name: Build/Restore NFAg
+      run: | 
+        dotnet build -p:Version=${{ steps.date.outputs.date }} ".\NFAg.Classes\NFAg.Classes.csproj" -c "Release"
+        dotnet build -p:Version=${{ steps.date.outputs.date }} ".\NFAg.Utils\NFAg.Utils.csproj" -c "Release"
+        dotnet build -p:Version=${{ steps.date.outputs.date }} ".\NFAg.Wsdl\NFAg.Wsdl.csproj" -c "Release"
+        dotnet build -p:Version=${{ steps.date.outputs.date }} ".\NFAg.Servicos\NFAg.Servicos.csproj" -c "Release"
+        
     #- name: Test
     #  run: dotnet test --no-build --verbosity normal
 
@@ -97,6 +104,7 @@ jobs:
         dotnet pack -o ${{ github.workspace }} -v minimal -c Release -p:NuspecProperties=version=${{ steps.date.outputs.date }} -p:PackageVersion=${{ steps.date.outputs.date }} NuGet\Cosmospro.Net.CTe\Cosmospro.Net.CTe.csproj
         dotnet pack -o ${{ github.workspace }} -v minimal -c Release -p:NuspecProperties=version=${{ steps.date.outputs.date }} -p:PackageVersion=${{ steps.date.outputs.date }} NuGet\Cosmospro.Net.NFCom\Cosmospro.Net.NFCom.csproj
         dotnet pack -o ${{ github.workspace }} -v minimal -c Release -p:NuspecProperties=version=${{ steps.date.outputs.date }} -p:PackageVersion=${{ steps.date.outputs.date }} NuGet\Cosmospro.Net.NF3e\Cosmospro.Net.NF3e.csproj
+        dotnet pack -o ${{ github.workspace }} -v minimal -c Release -p:NuspecProperties=version=${{ steps.date.outputs.date }} -p:PackageVersion=${{ steps.date.outputs.date }} NuGet\Cosmospro.Net.NFAg\Cosmospro.Net.NFAg.csproj
         
     - name: Upload Artifacts
       uses: actions/upload-artifact@v4

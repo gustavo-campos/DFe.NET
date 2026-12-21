@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:s="http://www.w3.org/2001/XMLSchema" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="http://www.portalfiscal.inf.br/nfag/wsdl/NFAgRecepcao" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tm="http://microsoft.com/wsdl/mime/textMatching/" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" targetNamespace="http://www.portalfiscal.inf.br/nfag/wsdl/NFAgRecepcao" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <s:schema elementFormDefault="qualified" targetNamespace="http://www.portalfiscal.inf.br/nfag/wsdl/NFAgRecepcao">
+      <s:element name="nfagDadosMsg" type="s:string" />
+      <s:element name="nfagResultMsg" nillable="true">
+        <s:complexType mixed="true">
+          <s:sequence>
+            <s:any />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+    </s:schema>
+  </wsdl:types>
+  <wsdl:message name="nfagRecepcaoSoap12In">
+    <wsdl:part name="nfagDadosMsg" element="tns:nfagDadosMsg" />
+  </wsdl:message>
+  <wsdl:message name="nfagRecepcaoSoap12Out">
+    <wsdl:part name="nfagRecepcaoResult" element="tns:nfagResultMsg" />
+  </wsdl:message>
+  <wsdl:portType name="NFAgRecepcaoSoap12">
+    <wsdl:operation name="nfagRecepcao">
+      <wsdl:input message="tns:nfagRecepcaoSoap12In" />
+      <wsdl:output message="tns:nfagRecepcaoSoap12Out" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="NFAgRecepcaoSoap12" type="tns:NFAgRecepcaoSoap12">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="nfagRecepcao">
+      <soap12:operation soapAction="http://www.portalfiscal.inf.br/nfag/wsdl/NFAgRecepcao/nfagRecepcao" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="NFAgRecepcao">
+    <wsdl:port name="NFAgRecepcaoSoap12" binding="tns:NFAgRecepcaoSoap12">
+      <soap12:address location="https://nfag-homologacao.svrs.rs.gov.br/WS/NFAgRecepcao/NFAgRecepcao.asmx" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
