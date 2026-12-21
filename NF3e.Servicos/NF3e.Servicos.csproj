@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net462;netstandard2.0;net6.0</TargetFrameworks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>Fachada de serviços da NF3e (autorização síncrona, consulta, status do serviço e eventos).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NF3e.Utils\NF3e.Utils.csproj" />
+    <ProjectReference Include="..\NF3e.Wsdl\NF3e.Wsdl.csproj" />
+  </ItemGroup>
+
+</Project>

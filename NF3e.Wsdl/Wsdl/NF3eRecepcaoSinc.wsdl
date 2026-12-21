@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:s="http://www.w3.org/2001/XMLSchema" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eRecepcaoSinc" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tm="http://microsoft.com/wsdl/mime/textMatching/" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" targetNamespace="http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eRecepcaoSinc" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <s:schema elementFormDefault="qualified" targetNamespace="http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eRecepcaoSinc">
+      <s:element name="nf3eDadosMsg" type="s:string" />
+      <s:element name="nf3eResultMsg" nillable="true">
+        <s:complexType mixed="true">
+          <s:sequence>
+            <s:any />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+    </s:schema>
+  </wsdl:types>
+  <wsdl:message name="nf3eRecepcaoSoap12In">
+    <wsdl:part name="nf3eDadosMsg" element="tns:nf3eDadosMsg" />
+  </wsdl:message>
+  <wsdl:message name="nf3eRecepcaoSoap12Out">
+    <wsdl:part name="nf3eRecepcaoResult" element="tns:nf3eResultMsg" />
+  </wsdl:message>
+  <wsdl:portType name="NF3eRecepcaoSincSoap12">
+    <wsdl:operation name="nf3eRecepcao">
+      <wsdl:input message="tns:nf3eRecepcaoSoap12In" />
+      <wsdl:output message="tns:nf3eRecepcaoSoap12Out" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="NF3eRecepcaoSincSoap12" type="tns:NF3eRecepcaoSincSoap12">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="nf3eRecepcao">
+      <soap12:operation soapAction="http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eRecepcaoSinc/nf3eRecepcao" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="NF3eRecepcaoSinc">
+    <wsdl:port name="NF3eRecepcaoSincSoap12" binding="tns:NF3eRecepcaoSincSoap12">
+      <soap12:address location="https://nf3e-homologacao.svrs.rs.gov.br/ws/nf3eRecepcaoSinc/nf3eRecepcaoSinc.asmx" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

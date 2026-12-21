@@ -1,0 +1,150 @@
+﻿/********************************************************************************/
+/* Projeto: Biblioteca ZeusNFe                                                  */
+/* Biblioteca C# para emissão de Nota Fiscal Eletrônica - NFe e Nota Fiscal de  */
+/* Consumidor Eletrônica - NFC-e (http://www.nfe.fazenda.gov.br)                */
+/*                                                                              */
+/* Direitos Autorais Reservados (c) 2014 Adenilton Batista da Silva             */
+/*                                       Zeusdev Tecnologia LTDA ME             */
+/*                                                                              */
+/*  Você pode obter a última versão desse arquivo no GitHub                     */
+/* localizado em https://github.com/adeniltonbs/Zeus.Net.NFe.NFCe               */
+/*                                                                              */
+/*                                                                              */
+/*  Esta biblioteca é software livre; você pode redistribuí-la e/ou modificá-la */
+/* sob os termos da Licença Pública Geral Menor do GNU conforme publicada pela  */
+/* Free Software Foundation; tanto a versão 2.1 da Licença, ou (a seu critério) */
+/* qualquer versão posterior.                                                   */
+/*                                                                              */
+/*  Esta biblioteca é distribuída na expectativa de que seja útil, porém, SEM   */
+/* NENHUMA GARANTIA; nem mesmo a garantia implícita de COMERCIABILIDADE OU      */
+/* ADEQUAÇÃO A UMA FINALIDADE ESPECÍFICA. Consulte a Licença Pública Geral Menor*/
+/* do GNU para mais detalhes. (Arquivo LICENÇA.TXT ou LICENSE.TXT)              */
+/*                                                                              */
+/*  Você deve ter recebido uma cópia da Licença Pública Geral Menor do GNU junto*/
+/* com esta biblioteca; se não, escreva para a Free Software Foundation, Inc.,  */
+/* no endereço 59 Temple Street, Suite 330, Boston, MA 02111-1307 USA.          */
+/* Você também pode obter uma copia da licença em:                              */
+/* http://www.opensource.org/licenses/lgpl-license.php                          */
+/*                                                                              */
+/* Zeusdev Tecnologia LTDA ME - adenilton@zeusautomacao.com.br                  */
+/* http://www.zeusautomacao.com.br/                                             */
+/* Rua Comendador Francisco josé da Cunha, 111 - Itabaiana - SE - 49500-000     */
+/********************************************************************************/
+using System;
+using System.Xml.Serialization;
+using NF3e.Classes.Flags;
+using NF3e.Classes.Formatacao;
+
+namespace NF3e.Classes.Informacoes
+{
+    /// <summary>#145 - prod - Dados do produto ou serviço.</summary>
+    [Serializable]
+    public class ProdNF3e
+    {
+        /// <summary>#146 - indOrigemQtd - Indicador de origem da quantidade faturada</summary>
+        [XmlElement("indOrigemQtd")]
+        public OrigemQuantidade indOrigemQtd { get; set; }
+
+        /// <summary>#147 - gMedicao - Grupo de informações da medição (opcional) (ver <see cref="GMedicao"/>)</summary>
+        [XmlElement("gMedicao")]
+        public GMedicao gMedicao { get; set; }
+
+        /// <summary>#162 - cProd - Código do produto ou serviço (1-60)</summary>
+        [XmlElement("cProd")]
+        public string cProd { get; set; }
+
+        /// <summary>#163 - xProd - Descrição do produto ou serviço (1-120)</summary>
+        [XmlElement("xProd")]
+        public string xProd { get; set; }
+
+        /// <summary>#164 - cClass - Código de classificação do item (7 dígitos)</summary>
+        [XmlElement("cClass")]
+        public string cClass { get; set; }
+
+        /// <summary>#165 - CFOP - CFOP (opcional; não informar com indSemCST)</summary>
+        [XmlElement("CFOP")]
+        public string CFOP { get; set; }
+
+        /// <summary>#166 - uMed - Unidade básica de medida</summary>
+        [XmlElement("uMed")]
+        public UnidadeMedidaItemNF3e uMed { get; set; }
+
+        /// <summary>#167 - qFaturada - Quantidade faturada (TDec_1100_1104)</summary>
+        [XmlIgnore]
+        public decimal qFaturada { get; set; }
+
+        /// <summary>Proxy de serialização de <see cref="qFaturada"/>.</summary>
+        [XmlElement("qFaturada")]
+        public string ProxyqFaturada
+        {
+            get { return FormatacaoDecimal.Formatar(qFaturada, 2, 4, "qFaturada"); }
+            set { qFaturada = FormatacaoDecimal.Ler(value); }
+        }
+
+        /// <summary>#168 - vItem - Valor unitário do item (TDec_1302_1310)</summary>
+        [XmlIgnore]
+        public decimal vItem { get; set; }
+
+        /// <summary>Proxy de serialização de <see cref="vItem"/>.</summary>
+        [XmlElement("vItem")]
+        public string ProxyvItem
+        {
+            get { return FormatacaoDecimal.Formatar(vItem, 2, 10, "vItem"); }
+            set { vItem = FormatacaoDecimal.Ler(value); }
+        }
+
+        /// <summary>#169 - vProd - Valor total do item (TDec_1302_1310)</summary>
+        [XmlIgnore]
+        public decimal vProd { get; set; }
+
+        /// <summary>Proxy de serialização de <see cref="vProd"/>.</summary>
+        [XmlElement("vProd")]
+        public string ProxyvProd
+        {
+            get { return FormatacaoDecimal.Formatar(vProd, 2, 10, "vProd"); }
+            set { vProd = FormatacaoDecimal.Ler(value); }
+        }
+
+        /// <summary>vItemLiq - Valor unitário do item sem tributos (TDec_1302_1310; sequência opcional com vProdLiq; NT 2026.004 v1.02, seção 2)</summary>
+        [XmlIgnore]
+        public decimal? vItemLiq { get; set; }
+
+        /// <summary>Proxy de serialização de <see cref="vItemLiq"/>.</summary>
+        [XmlElement("vItemLiq")]
+        public string ProxyvItemLiq
+        {
+            get { return FormatacaoDecimal.Formatar(vItemLiq, 2, 10, "vItemLiq"); }
+            set { vItemLiq = FormatacaoDecimal.LerOpcional(value); }
+        }
+
+        /// <summary>vProdLiq - Valor total do item sem tributos, vItemLiq x qFaturada (TDec_1302_1310; NT 2026.004 v1.02, seção 2)</summary>
+        [XmlIgnore]
+        public decimal? vProdLiq { get; set; }
+
+        /// <summary>Proxy de serialização de <see cref="vProdLiq"/>.</summary>
+        [XmlElement("vProdLiq")]
+        public string ProxyvProdLiq
+        {
+            get { return FormatacaoDecimal.Formatar(vProdLiq, 2, 10, "vProdLiq"); }
+            set { vProdLiq = FormatacaoDecimal.LerOpcional(value); }
+        }
+
+        /// <summary>#170 - indDevolucao - Indicador de devolução do valor do item (opcional)</summary>
+        [XmlElement("indDevolucao")]
+        public IndicadorSimNF3e? indDevolucao { get; set; }
+
+        /// <summary>Indica ao XmlSerializer se <see cref="indDevolucao"/> deve ser serializado.</summary>
+        public bool indDevolucaoSpecified { get { return indDevolucao.HasValue; } }
+
+        /// <summary>#171 - indPrecoACL - Indicador de preço ACL (opcional)</summary>
+        [XmlElement("indPrecoACL")]
+        public IndicadorSimNF3e? indPrecoACL { get; set; }
+
+        /// <summary>Indica ao XmlSerializer se <see cref="indPrecoACL"/> deve ser serializado.</summary>
+        public bool indPrecoACLSpecified { get { return indPrecoACL.HasValue; } }
+
+        /// <summary>gPagAntecipado - Grupo de referência ao pagamento antecipado (opcional; NT 2026.002 v1.01, seção 8) (ver <see cref="GPagAntecipadoNF3e"/>)</summary>
+        [XmlElement("gPagAntecipado")]
+        public GPagAntecipadoNF3e gPagAntecipado { get; set; }
+    }
+}

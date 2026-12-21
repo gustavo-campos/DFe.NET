@@ -35,7 +35,7 @@ using System.Xml.Serialization;
 namespace DFe.Classes.Flags
 {
     /// <summary>
-    ///     Código do modelo do Documento Fiscal. 55 = NF-e; 57 = CT-e; 58 = MDF-e; 62 = NFCom; 65 = NFC-e; 67 = CT-e OS.
+    ///     Código do modelo do Documento Fiscal. 55 = NF-e; 57 = CT-e; 58 = MDF-e; 62 = NFCom; 65 = NFC-e; 66 = NF3e; 67 = CT-e OS.
     /// </summary>
     public enum ModeloDocumento
     {
@@ -50,6 +50,8 @@ namespace DFe.Classes.Flags
         [XmlEnum("67")]
         CTeOS = 67,
         [XmlEnum("62")]
-        NFCom = 62
+        NFCom = 62,
+        [XmlEnum("66")]
+        NF3e = 66
     }
 }

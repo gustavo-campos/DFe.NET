@@ -1,0 +1,96 @@
+﻿/********************************************************************************/
+/* Projeto: Biblioteca ZeusNFe                                                  */
+/* Biblioteca C# para emissão de Nota Fiscal Eletrônica - NFe e Nota Fiscal de  */
+/* Consumidor Eletrônica - NFC-e (http://www.nfe.fazenda.gov.br)                */
+/*                                                                              */
+/* Direitos Autorais Reservados (c) 2014 Adenilton Batista da Silva             */
+/*                                       Zeusdev Tecnologia LTDA ME             */
+/*                                                                              */
+/*  Você pode obter a última versão desse arquivo no GitHub                     */
+/* localizado em https://github.com/adeniltonbs/Zeus.Net.NFe.NFCe               */
+/*                                                                              */
+/*                                                                              */
+/*  Esta biblioteca é software livre; você pode redistribuí-la e/ou modificá-la */
+/* sob os termos da Licença Pública Geral Menor do GNU conforme publicada pela  */
+/* Free Software Foundation; tanto a versão 2.1 da Licença, ou (a seu critério) */
+/* qualquer versão posterior.                                                   */
+/*                                                                              */
+/*  Esta biblioteca é distribuída na expectativa de que seja útil, porém, SEM   */
+/* NENHUMA GARANTIA; nem mesmo a garantia implícita de COMERCIABILIDADE OU      */
+/* ADEQUAÇÃO A UMA FINALIDADE ESPECÍFICA. Consulte a Licença Pública Geral Menor*/
+/* do GNU para mais detalhes. (Arquivo LICENÇA.TXT ou LICENSE.TXT)              */
+/*                                                                              */
+/*  Você deve ter recebido uma cópia da Licença Pública Geral Menor do GNU junto*/
+/* com esta biblioteca; se não, escreva para a Free Software Foundation, Inc.,  */
+/* no endereço 59 Temple Street, Suite 330, Boston, MA 02111-1307 USA.          */
+/* Você também pode obter uma copia da licença em:                              */
+/* http://www.opensource.org/licenses/lgpl-license.php                          */
+/*                                                                              */
+/* Zeusdev Tecnologia LTDA ME - adenilton@zeusautomacao.com.br                  */
+/* http://www.zeusautomacao.com.br/                                             */
+/* Rua Comendador Francisco josé da Cunha, 111 - Itabaiana - SE - 49500-000     */
+/********************************************************************************/
+
+namespace NF3e.Classes.Servicos
+{
+    /// <summary>
+    /// Constantes de namespace XML, versão do leiaute e dos webservices SOAP 1.2 da NF3e.
+    /// <para>Fontes: MOC NF3e Visão Geral 1.00a §3.4 e capítulo 4 (nomes de serviço e métodos; a área de dados se chama <c>nf3eDadosMsg</c>);
+    /// WSDLs publicados pela SVRS (ex.: https://nf3e-homologacao.svrs.rs.gov.br/ws/nf3eRecepcaoSinc/nf3eRecepcaoSinc.asmx?wsdl),
+    /// que usam o namespace <c>http://www.portalfiscal.inf.br/nf3e/wsdl/&lt;Servico&gt;</c> em minúsculas
+    /// e a NT 2024.002 v1.01 (desativação da recepção de lotes; vale apenas a recepção síncrona).</para>
+    /// </summary>
+    public static class NF3eNamespaces
+    {
+        /// <summary>Namespace XML dos documentos e mensagens da NF3e (targetNamespace dos XSDs PL_NF3E_1.00a).</summary>
+        public const string Xml = "http://www.portalfiscal.inf.br/nf3e";
+
+        /// <summary>Namespace XML da assinatura digital (ds:Signature).</summary>
+        public const string XmlDsig = "http://www.w3.org/2000/09/xmldsig#";
+
+        /// <summary>Versão do leiaute da NF3e e das mensagens dos webservices (TVerNF3e, TVerConsSitNF3e, TVerConsStat, TVerEvento).</summary>
+        public const string VersaoLeiaute = "1.00";
+
+        /// <summary>Nome do elemento da área de dados (Body) da requisição SOAP (MOC §3.4; WSDL SVRS).</summary>
+        public const string ElementoDadosMsg = "nf3eDadosMsg";
+
+        /// <summary>Nome do elemento de resultado no Body da resposta SOAP (MOC §3.4; WSDL SVRS).</summary>
+        public const string ElementoResultMsg = "nf3eResultMsg";
+
+        /// <summary>Namespace WSDL do serviço NF3eRecepcaoSinc (MOC §4.3, recepção síncrona; área de dados compactada GZip + Base64).</summary>
+        public const string WsdlRecepcao = "http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eRecepcaoSinc";
+
+        /// <summary>Método (operação) do serviço NF3eRecepcaoSinc.</summary>
+        public const string MetodoRecepcao = "nf3eRecepcao";
+
+        /// <summary>SOAPAction da operação nf3eRecepcao.</summary>
+        public const string SoapActionRecepcao = WsdlRecepcao + "/" + MetodoRecepcao;
+
+        /// <summary>Namespace WSDL do serviço NF3eConsulta (consulta situação, MOC §4.5; XML sem compactação).</summary>
+        public const string WsdlConsulta = "http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eConsulta";
+
+        /// <summary>Método (operação) do serviço NF3eConsulta.</summary>
+        public const string MetodoConsulta = "nf3eConsultaNF";
+
+        /// <summary>SOAPAction da operação nf3eConsultaNF.</summary>
+        public const string SoapActionConsulta = WsdlConsulta + "/" + MetodoConsulta;
+
+        /// <summary>Namespace WSDL do serviço NF3eStatusServico (MOC §4.6; XML sem compactação).</summary>
+        public const string WsdlStatusServico = "http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eStatusServico";
+
+        /// <summary>Método (operação) do serviço NF3eStatusServico.</summary>
+        public const string MetodoStatusServico = "nf3eStatusServicoNF";
+
+        /// <summary>SOAPAction da operação nf3eStatusServicoNF.</summary>
+        public const string SoapActionStatusServico = WsdlStatusServico + "/" + MetodoStatusServico;
+
+        /// <summary>Namespace WSDL do serviço NF3eRecepcaoEvento (MOC §5; XML sem compactação).</summary>
+        public const string WsdlRecepcaoEvento = "http://www.portalfiscal.inf.br/nf3e/wsdl/NF3eRecepcaoEvento";
+
+        /// <summary>Método (operação) do serviço NF3eRecepcaoEvento.</summary>
+        public const string MetodoRecepcaoEvento = "nf3eRecepcaoEvento";
+
+        /// <summary>SOAPAction da operação nf3eRecepcaoEvento.</summary>
+        public const string SoapActionRecepcaoEvento = WsdlRecepcaoEvento + "/" + MetodoRecepcaoEvento;
+    }
+}

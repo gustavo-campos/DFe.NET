@@ -13,7 +13,9 @@ Pasta de documentacao adicional do projeto DFe.NET.
 
 ## Documentos nesta pasta
 
-_Em construcao. Documentos futuros serao adicionados aqui conforme necessidade._
+| Arquivo | Descricao |
+|---------|-----------|
+| [NF3e.md](NF3e.md) | NF3e (modelo 66): referencias do MOC/NTs, autorizadores, webservices, uso e particularidades do leiaute |
 
 ### Planejados
 
