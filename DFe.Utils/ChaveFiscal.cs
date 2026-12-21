@@ -89,10 +89,10 @@ namespace DFe.Utils
         }
 
         /// <summary>
-        /// Obtém a chave dos DF-e cuja chave de acesso tem o campo "nSiteAutoriz" (ex.: NFCom, modelo 62, e NF3e, modelo 66).
+        /// Obtém a chave dos DF-e cuja chave de acesso tem o campo "nSiteAutoriz" (ex.: NFCom, modelo 62; NF3e, modelo 66; NFAg, modelo 75).
         /// </summary>
         /// <remarks>
-        /// Composição (44 posições), conforme o MOC da NFCom e o MOC da NF3e, Visão Geral, §2.1.3:
+        /// Composição (44 posições), conforme o MOC da NFCom, o MOC da NF3e e o MOC da NFAg, Visão Geral, §2.1.3:
         /// cUF (2) + AAMM (4) + CNPJ (14) + mod (2) + serie (3) + nNF (9) + tpEmis (1) + nSiteAutoriz (1) + cNF (7) + cDV (1).
         /// O CNPJ pode ser alfanumérico (NT Conjunta 2025.001).
         /// </remarks>

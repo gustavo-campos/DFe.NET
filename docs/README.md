@@ -16,6 +16,7 @@ Pasta de documentacao adicional do projeto DFe.NET.
 | Arquivo | Descricao |
 |---------|-----------|
 | [NF3e.md](NF3e.md) | NF3e (modelo 66): referencias do MOC/NTs, autorizadores, webservices, uso e particularidades do leiaute |
+| [NFAg.md](NFAg.md) | NFAg (modelo 75): referencias do MOC/NTs, autorizador (SVRS), webservices, chave, QR Code, eventos, uso, particularidades do leiaute e divergencias XSD x MOC |
 
 ### Planejados
 

@@ -2,7 +2,7 @@
 
 ## Visão Geral
 
-Biblioteca .NET para emissão e manipulação de Documentos Fiscais Eletrônicos brasileiros (NFe, NFCe, CTe, MDFe, NFCom, NF3e).
+Biblioteca .NET para emissão e manipulação de Documentos Fiscais Eletrônicos brasileiros (NFe, NFCe, CTe, MDFe, NFCom, NF3e, NFAg).
 Fork do projeto open-source [ZeusFiscal](https://github.com/ZeusAutomacao/DFe.NET) (LGPL 2.1+), mantido pela Cosmos Pro.
 
 Publicada como pacotes NuGet:
@@ -11,6 +11,7 @@ Publicada como pacotes NuGet:
 - `Cosmospro.Net.MDFe`
 - `Cosmospro.Net.NFCom`
 - `Cosmospro.Net.NF3e` (ver [docs/NF3e.md](docs/NF3e.md))
+- `Cosmospro.Net.NFAg` (ver [docs/NFAg.md](docs/NFAg.md))
 
 ## Estrutura do Repositório
 
@@ -38,6 +39,7 @@ DFe.NET/
 │
 ├── NFCom.*/                  # NFCom, modelo 62 (Classes, Utils, Wsdl, Servicos, Testes)
 ├── NF3e.*/                   # NF3e, modelo 66 (Classes, Utils, Wsdl, Servicos, Testes) - docs/NF3e.md
+├── NFAg.*/                   # NFAg, modelo 75 (Classes, Utils, Wsdl, Servicos, Testes) - docs/NFAg.md
 │
 ├── NFe.Danfe.*/              # Renderização DANFE (Base, Fast, OpenFast, Html, QuestPdf, PdfClown, Nativo)
 ├── CTe.Dacte.*/              # Renderização DACTE (Base, Fast, OpenFast)
@@ -59,7 +61,8 @@ DFe.NET/
 │   ├── Cosmospro.Net.CTe/
 │   ├── Cosmospro.Net.MDFe/
 │   ├── Cosmospro.Net.NFCom/
-│   └── Cosmospro.Net.NF3e/
+│   ├── Cosmospro.Net.NF3e/
+│   └── Cosmospro.Net.NFAg/
 │
 └── docs/                     # Documentação adicional
 ```
@@ -89,6 +92,7 @@ dotnet test NFe.Classes.Testes/NFe.Classes.Testes.csproj
 dotnet test NFe.Utils.Testes/NFe.Utils.Testes.csproj
 dotnet test NFCom.Testes/NFCom.Testes.csproj
 dotnet test NF3e.Testes/NF3e.Testes.csproj
+dotnet test NFAg.Testes/NFAg.Testes.csproj
 ```
 
 ## Target Frameworks

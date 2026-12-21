@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:s="http://www.w3.org/2001/XMLSchema" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="http://www.portalfiscal.inf.br/nfag/wsdl/NFAgStatusServico" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tm="http://microsoft.com/wsdl/mime/textMatching/" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" targetNamespace="http://www.portalfiscal.inf.br/nfag/wsdl/NFAgStatusServico" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <s:schema elementFormDefault="qualified" targetNamespace="http://www.portalfiscal.inf.br/nfag/wsdl/NFAgStatusServico">
+      <s:element name="nfagDadosMsg">
+        <s:complexType mixed="true">
+          <s:sequence>
+            <s:any />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="nfagResultMsg" nillable="true">
+        <s:complexType mixed="true">
+          <s:sequence>
+            <s:any />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+    </s:schema>
+  </wsdl:types>
+  <wsdl:message name="nfagStatusServicoNFSoap12In">
+    <wsdl:part name="nfagDadosMsg" element="tns:nfagDadosMsg" />
+  </wsdl:message>
+  <wsdl:message name="nfagStatusServicoNFSoap12Out">
+    <wsdl:part name="nfagStatusServicoNFResult" element="tns:nfagResultMsg" />
+  </wsdl:message>
+  <wsdl:portType name="NFAgStatusServicoSoap12">
+    <wsdl:operation name="nfagStatusServicoNF">
+      <wsdl:input message="tns:nfagStatusServicoNFSoap12In" />
+      <wsdl:output message="tns:nfagStatusServicoNFSoap12Out" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="NFAgStatusServicoSoap12" type="tns:NFAgStatusServicoSoap12">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="nfagStatusServicoNF">
+      <soap12:operation soapAction="http://www.portalfiscal.inf.br/nfag/wsdl/NFAgStatusServico/nfagStatusServicoNF" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="NFAgStatusServico">
+    <wsdl:port name="NFAgStatusServicoSoap12" binding="tns:NFAgStatusServicoSoap12">
+      <soap12:address location="https://nfag-homologacao.svrs.rs.gov.br/WS/NFAgStatusServico/NFAgStatusServico.asmx" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

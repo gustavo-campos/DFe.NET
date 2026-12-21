@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2011/08/nuspec.xsd">
+  <metadata>
+    <id>Cosmospro.Net.NFAg</id> 
+    <version>$version$</version>
+    <title>Cosmospro NFAg (x86/x64)</title>
+    <authors>Cosmospro</authors>
+    <owners>Cosmospro</owners>
+    <projectUrl>https://github.com/ZeusAutomacao/DFe.NET</projectUrl>
+    <icon>icon.png</icon>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <description>Biblioteca para emissão da NFAg - Nota Fiscal Fatura de Água e Saneamento Eletrônica (modelo 75), leiaute 1.00: classes (incluindo IBS/CBS da Reforma Tributária), assinatura, QR Code, validação de schema (PL_NFAg NT 2026.004 RTC 1.02) e webservices da SVRS (recepção síncrona, consulta, status e eventos).</description>
+    <releaseNotes />
+    <copyright>Cosmospro</copyright>
+    <language>pt-BR</language>
+    <tags>df-e dfe nfag nf-ag agua saneamento modelo75</tags>
+    <dependencies>
+      <!-- DFe.Utils (embutido no pacote) assina com System.Security.Cryptography.Xml: a dependência precisa ser declarada,
+           senão a assinatura falha ao carregar o assembly em quem instala só este pacote. -->
+      <group targetFramework=".NETFramework4.6.2">
+        <dependency id="System.Security.Cryptography.Xml" version="6.0.1" />
+      </group>
+      <group targetFramework="net6.0">
+        <dependency id="System.Security.Cryptography.Xml" version="6.0.1" />
+      </group>
+      <group targetFramework=".NETStandard2.0">
+        <dependency id="System.Security.Cryptography.Xml" version="6.0.1" />
+      </group>
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="icon.png" target="" />
+
+    <file src="..\..\DFe.Classes\bin\Release\netstandard2.0\DFe.Classes.dll" target="lib/netstandard2.0/DFe.Classes.dll" />
+    <file src="..\..\DFe.Utils\bin\Release\netstandard2.0\DFe.Utils.dll" target="lib/netstandard2.0/DFe.Utils.dll" />
+    <file src="..\..\DFe.Wsdl\bin\Release\netstandard2.0\DFe.Wsdl.dll" target="lib/netstandard2.0/DFe.Wsdl.dll" />
+    <file src="..\..\NFAg.Classes\bin\Release\netstandard2.0\NFAg.Classes.dll" target="lib/netstandard2.0/NFAg.Classes.dll" />
+    <file src="..\..\NFAg.Classes\bin\Release\netstandard2.0\NFAg.Classes.xml" target="lib/netstandard2.0/NFAg.Classes.xml" />
+    <file src="..\..\NFAg.Servicos\bin\Release\netstandard2.0\NFAg.Servicos.dll" target="lib/netstandard2.0/NFAg.Servicos.dll" />
+    <file src="..\..\NFAg.Servicos\bin\Release\netstandard2.0\NFAg.Servicos.xml" target="lib/netstandard2.0/NFAg.Servicos.xml" />
+    <file src="..\..\NFAg.Utils\bin\Release\netstandard2.0\NFAg.Utils.dll" target="lib/netstandard2.0/NFAg.Utils.dll" />
+    <file src="..\..\NFAg.Utils\bin\Release\netstandard2.0\NFAg.Utils.xml" target="lib/netstandard2.0/NFAg.Utils.xml" />
+    <file src="..\..\NFAg.Wsdl\bin\Release\netstandard2.0\NFAg.Wsdl.dll" target="lib/netstandard2.0/NFAg.Wsdl.dll" />
+    <file src="..\..\NFAg.Wsdl\bin\Release\netstandard2.0\NFAg.Wsdl.xml" target="lib/netstandard2.0/NFAg.Wsdl.xml" />
+
+    <file src="..\..\DFe.Classes\bin\Release\net6.0\DFe.Classes.dll" target="lib/net6.0/DFe.Classes.dll" />
+    <file src="..\..\DFe.Utils\bin\Release\net6.0\DFe.Utils.dll" target="lib/net6.0/DFe.Utils.dll" />
+    <file src="..\..\DFe.Wsdl\bin\Release\net6.0\DFe.Wsdl.dll" target="lib/net6.0/DFe.Wsdl.dll" />
+    <file src="..\..\NFAg.Classes\bin\Release\net6.0\NFAg.Classes.dll" target="lib/net6.0/NFAg.Classes.dll" />
+    <file src="..\..\NFAg.Classes\bin\Release\net6.0\NFAg.Classes.xml" target="lib/net6.0/NFAg.Classes.xml" />
+    <file src="..\..\NFAg.Servicos\bin\Release\net6.0\NFAg.Servicos.dll" target="lib/net6.0/NFAg.Servicos.dll" />
+    <file src="..\..\NFAg.Servicos\bin\Release\net6.0\NFAg.Servicos.xml" target="lib/net6.0/NFAg.Servicos.xml" />
+    <file src="..\..\NFAg.Utils\bin\Release\net6.0\NFAg.Utils.dll" target="lib/net6.0/NFAg.Utils.dll" />
+    <file src="..\..\NFAg.Utils\bin\Release\net6.0\NFAg.Utils.xml" target="lib/net6.0/NFAg.Utils.xml" />
+    <file src="..\..\NFAg.Wsdl\bin\Release\net6.0\NFAg.Wsdl.dll" target="lib/net6.0/NFAg.Wsdl.dll" />
+    <file src="..\..\NFAg.Wsdl\bin\Release\net6.0\NFAg.Wsdl.xml" target="lib/net6.0/NFAg.Wsdl.xml" />
+    
+    <file src="..\..\DFe.Classes\bin\Release\net462\DFe.Classes.dll" target="lib/net462/DFe.Classes.dll" />
+    <file src="..\..\DFe.Utils\bin\Release\net462\DFe.Utils.dll" target="lib/net462/DFe.Utils.dll" />
+    <file src="..\..\DFe.Wsdl\bin\Release\net462\DFe.Wsdl.dll" target="lib/net462/DFe.Wsdl.dll" />
+    <file src="..\..\NFAg.Classes\bin\Release\net462\NFAg.Classes.dll" target="lib/net462/NFAg.Classes.dll" />
+    <file src="..\..\NFAg.Classes\bin\Release\net462\NFAg.Classes.xml" target="lib/net462/NFAg.Classes.xml" />
+    <file src="..\..\NFAg.Servicos\bin\Release\net462\NFAg.Servicos.dll" target="lib/net462/NFAg.Servicos.dll" />
+    <file src="..\..\NFAg.Servicos\bin\Release\net462\NFAg.Servicos.xml" target="lib/net462/NFAg.Servicos.xml" />
+    <file src="..\..\NFAg.Utils\bin\Release\net462\NFAg.Utils.dll" target="lib/net462/NFAg.Utils.dll" />
+    <file src="..\..\NFAg.Utils\bin\Release\net462\NFAg.Utils.xml" target="lib/net462/NFAg.Utils.xml" />
+    <file src="..\..\NFAg.Wsdl\bin\Release\net462\NFAg.Wsdl.dll" target="lib/net462/NFAg.Wsdl.dll" />
+    <file src="..\..\NFAg.Wsdl\bin\Release\net462\NFAg.Wsdl.xml" target="lib/net462/NFAg.Wsdl.xml" />
+  </files>
+</package>
