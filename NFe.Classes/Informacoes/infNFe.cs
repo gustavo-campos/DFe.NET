@@ -146,6 +146,11 @@ namespace NFe.Classes.Informacoes
         public gPgtoVinc gPgtoVinc { get; set; }
 
         /// <summary>
+        ///     Omite o grupo sem pagamentos: o XSD exige ao menos um gPgto dentro de gPgtoVinc.
+        /// </summary>
+        public bool ShouldSerializegPgtoVinc() => gPgtoVinc?.gPgto != null && gPgtoVinc.gPgto.Count != 0;
+
+        /// <summary>
         ///     Z01 - Grupo de Informações Adicionais
         /// </summary>
         public infAdic infAdic { get; set; }

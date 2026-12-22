@@ -1,8 +1,9 @@
+using NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIbsCbs.Monofasia;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NFe.Classes.Informacoes;
 using NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIbsCbs;
-using NFe.Classes.Informacoes.Pagamento;
+using NFe.Classes.Informacoes.PagamentoVinculado;
 
 namespace NFe.Classes.Testes;
 
@@ -14,9 +15,9 @@ public class ComplementosPl010gTestes
     [TestMethod]
     public void PagamentoVinculadoPreservaAtributosParticipantesEOmissaoDaListaVazia()
     {
-        var nota = new infNFe { gPgtoVinc = new List<gPgtoVincItem>() };
+        var nota = new infNFe { gPgtoVinc = new gPgtoVinc { gPgto = new List<gPgto>() } };
         Assert.IsNull(XElement.Parse(SchemaTesteAuxiliar.Serializar(nota)).Element(N + "gPgtoVinc"));
-        nota.gPgtoVinc.Add(new gPgtoVincItem
+        nota.gPgtoVinc.gPgto.Add(new gPgto
         {
             nPag = "1", idTransacao = "TRANSACAO123", tpMeioPgto = "17",
             CNPJReceb = "12345678000195", CNPJBasePSP = "12345678"
@@ -30,7 +31,7 @@ public class ComplementosPl010gTestes
         Assert.AreEqual("TRANSACAO123", (string?)pagamento.Attribute("idTransacao"));
         CollectionAssert.AreEqual(new[] { "tpMeioPgto", "CNPJReceb", "CNPJBasePSP" },
             pagamento.Elements().Select(e => e.Name.LocalName).ToArray());
-        Assert.AreEqual("12345678", SchemaTesteAuxiliar.Desserializar<infNFe>(xml.ToString()).gPgtoVinc.Single().CNPJBasePSP);
+        Assert.AreEqual("12345678", SchemaTesteAuxiliar.Desserializar<infNFe>(xml.ToString()).gPgtoVinc.gPgto.Single().CNPJBasePSP);
 
         pagamento.Attribute("idTransacao")!.Remove();
         Assert.IsTrue(SchemaTesteAuxiliar.ValidarPagamentoVinculado(grupo).Any(m => m.Contains("idTransacao")));
