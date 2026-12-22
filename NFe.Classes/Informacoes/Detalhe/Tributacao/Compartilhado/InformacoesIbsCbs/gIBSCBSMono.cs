@@ -31,6 +31,7 @@
 /* Rua Comendador Francisco josé da Cunha, 111 - Itabaiana - SE - 49500-000     */
 /********************************************************************************/
 
+using System;
 using NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIbsCbs.Monofasia;
 
 namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIbsCbs
@@ -52,6 +53,10 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIb
     {
         private decimal _vTotIbsMonoItem;
         private decimal _vTotCbsMonoItem;
+        private gIBSMonoAdRem _ibsAdRem;
+        private gIBSMonoAdValorem _ibsAdValorem;
+        private gCBSMonoAdRem _cbsAdRem;
+        private gCBSMonoAdValorem _cbsAdValorem;
 
         /// <summary>
         ///     UB84a - Grupo de informações da Tributação Monofásica Padrão
@@ -79,27 +84,54 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIb
 
         /// <summary>
         ///     Grupo de informações da Tributação Monofásica Ad Rem do IBS (PL_010h)
-        ///     <para>Mutuamente exclusivo com gIBSMonoAdValorem.</para>
+        ///     <para>Mutuamente exclusivo com gIBSMonoAdValorem: informar os dois lança <see cref="InvalidOperationException"/>.</para>
         /// </summary>
-        public gIBSMonoAdRem gIBSMonoAdRem { get; set; }
+        public gIBSMonoAdRem gIBSMonoAdRem
+        {
+            get => _ibsAdRem;
+            set => _ibsAdRem = ValidarEscolha(value, _ibsAdValorem, "IBS");
+        }
 
         /// <summary>
         ///     Grupo de informações da Tributação Monofásica Ad Valorem do IBS (PL_010h)
-        ///     <para>Mutuamente exclusivo com gIBSMonoAdRem.</para>
+        ///     <para>Mutuamente exclusivo com gIBSMonoAdRem: informar os dois lança <see cref="InvalidOperationException"/>.</para>
         /// </summary>
-        public gIBSMonoAdValorem gIBSMonoAdValorem { get; set; }
+        public gIBSMonoAdValorem gIBSMonoAdValorem
+        {
+            get => _ibsAdValorem;
+            set => _ibsAdValorem = ValidarEscolha(value, _ibsAdRem, "IBS");
+        }
 
         /// <summary>
         ///     Grupo de informações da Tributação Monofásica Ad Rem da CBS (PL_010h)
-        ///     <para>Mutuamente exclusivo com gCBSMonoAdValorem.</para>
+        ///     <para>Mutuamente exclusivo com gCBSMonoAdValorem: informar os dois lança <see cref="InvalidOperationException"/>.</para>
         /// </summary>
-        public gCBSMonoAdRem gCBSMonoAdRem { get; set; }
+        public gCBSMonoAdRem gCBSMonoAdRem
+        {
+            get => _cbsAdRem;
+            set => _cbsAdRem = ValidarEscolha(value, _cbsAdValorem, "CBS");
+        }
 
         /// <summary>
         ///     Grupo de informações da Tributação Monofásica Ad Valorem da CBS (PL_010h)
-        ///     <para>Mutuamente exclusivo com gCBSMonoAdRem.</para>
+        ///     <para>Mutuamente exclusivo com gCBSMonoAdRem: informar os dois lança <see cref="InvalidOperationException"/>.</para>
         /// </summary>
-        public gCBSMonoAdValorem gCBSMonoAdValorem { get; set; }
+        public gCBSMonoAdValorem gCBSMonoAdValorem
+        {
+            get => _cbsAdValorem;
+            set => _cbsAdValorem = ValidarEscolha(value, _cbsAdRem, "CBS");
+        }
+
+        /// <summary>
+        ///     O TMonofasia do PL_010h admite uma modalidade por tributo (ad rem OU ad valorem). Recusa a segunda,
+        ///     preservando o grupo já informado (vindo do upstream ZeusAutomacao/DFe.NET, commit 55204af7).
+        /// </summary>
+        private static T ValidarEscolha<T>(T valor, object outraModalidade, string tributo) where T : class
+        {
+            if (valor != null && outraModalidade != null)
+                throw new InvalidOperationException($"Informe apenas uma modalidade monofásica para {tributo}: ad rem ou ad valorem.");
+            return valor;
+        }
 
         /// <summary>
         ///     UB104 - Total de IBS Monofásico

@@ -590,7 +590,14 @@ namespace NFe.Classes.Informacoes.Identificacao.Tipos
         /// </summary>
         [Description("Desenquadramento do Simples Nacional")]
         [XmlEnum("08")]
-        DesenquadramentoSimplesNacional
+        DesenquadramentoSimplesNacional,
+
+        /// <summary>
+        /// 09 - Retorno por recusa parcial na entrega (emitida pelo destinatário)
+        /// </summary>
+        [Description("Retorno por recusa parcial na entrega (emitida pelo destinatário)")]
+        [XmlEnum("09")]
+        RetornoRecusaParcial
     }
 
     /// <summary>
